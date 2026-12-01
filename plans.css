@@ -1,0 +1,421 @@
+
+/* ===== Base ===== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f5f5f5;
+    color: #111;
+}
+
+/* ===== Header ===== */
+
+.plans-header {
+    height: 70px;
+    padding: 0 6%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #fff;
+    border-bottom: 1px solid #e5e5e5;
+}
+
+.brand {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+.back-link {
+    text-decoration: none;
+    color: #333;
+    font-size: 14px;
+}
+
+/* ===== Main ===== */
+
+.plans-container {
+    max-width: 1100px;
+    margin: auto;
+    padding: 45px 20px;
+}
+
+/* ===== Hero ===== */
+
+.plans-hero {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.eyebrow {
+    font-size: 11px;
+    letter-spacing: 3px;
+    font-weight: 700;
+    color: #777;
+    margin-bottom: 12px;
+}
+
+.plans-hero h1 {
+    font-size: 36px;
+    letter-spacing: -1px;
+    margin-bottom: 12px;
+}
+
+.plans-hero p:last-child {
+    color: #777;
+    font-size: 14px;
+}
+
+/* ===== Features ===== */
+
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 55px;
+}
+
+.feature-item {
+    background: #fff;
+    border: 1px solid #e8e8e8;
+    border-radius: 12px;
+    padding: 22px 10px;
+    text-align: center;
+}
+
+.feature-icon {
+    display: block;
+    font-size: 22px;
+    margin-bottom: 10px;
+}
+
+.feature-item p {
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* ===== Section headings ===== */
+
+.recommended-section h2,
+.custom-plan-section h2,
+.plan-summary h2 {
+    font-size: 22px;
+    margin-bottom: 8px;
+}
+
+.section-description {
+    font-size: 13px;
+    color: #777;
+    margin-bottom: 22px;
+}
+
+
+/* ===== Recommended Plans ===== */
+
+.plans-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.plan-card {
+    position: relative;
+    min-width: 0;
+    padding: 20px 14px;
+    background: #fff;
+    border: 1px solid #dedede;
+    border-radius: 14px;
+    color: #111;
+    text-align: left;
+    transition: 0.2s ease;
+}
+
+.plan-card.selected {
+    border: 2px solid #111;
+    background: #f8f8f8;
+}
+
+.plan-name {
+    display: block;
+    font-size: 12px;
+    color: #666;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.plan-card h3 {
+    font-size: 24px;
+    margin-bottom: 6px;
+}
+
+.plan-card > p {
+    font-size: 11px;
+    color: #777;
+}
+
+.popular-label {
+    display: block;
+    width: fit-content;
+    background: #111;
+    color: #fff;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+    padding: 6px 8px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+}
+
+.plan-divider {
+    height: 1px;
+    background: #e8e8e8;
+    margin: 18px 0;
+}
+
+.plan-card ul {
+    list-style: none;
+    min-height: 100px;
+}
+
+.plan-card li {
+    font-size: 11px;
+    color: #555;
+    margin-bottom: 12px;
+    line-height: 1.4;
+}
+
+.plan-card li::before {
+    content: "✓";
+    color: #111;
+    margin-right: 6px;
+    font-weight: 700;
+}
+
+/* Select button */
+
+.select-plan-button {
+    width: 100%;
+    padding: 11px 8px;
+    margin-top: 12px;
+    border: 1px solid #111;
+    border-radius: 9px;
+    background: #fff;
+    color: #111;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.plan-card.selected .select-plan-button {
+    background: #111;
+    color: #fff;
+}
+
+/* Mobile - keep all three in one row */
+
+@media (max-width: 700px) {
+
+    .plans-grid {
+        grid-template-columns: repeat(3, minmax(145px, 1fr));
+        overflow-x: auto;
+        padding: 3px 2px 12px;
+        gap: 10px;
+        scrollbar-width: thin;
+    }
+
+    .plan-card {
+        padding: 16px 12px;
+    }
+
+    .plan-card h3 {
+        font-size: 22px;
+    }
+
+    .plan-card li {
+        font-size: 10px;
+    }
+
+    .plan-card ul {
+        min-height: 100px;
+    }
+
+    .select-plan-button {
+        font-size: 11px;
+    }
+}
+
+
+/* ===== Custom Plan ===== */
+
+.custom-plan-section {
+    margin-top: 55px;
+    padding: 30px;
+    background: #fff;
+    border: 1px solid #e5e5e5;
+    border-radius: 16px;
+}
+
+.custom-option {
+    margin-top: 28px;
+}
+
+.custom-option h3 {
+    font-size: 14px;
+    margin-bottom: 14px;
+}
+
+.option-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.option-grid button {
+    min-width: 65px;
+    padding: 13px 18px;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.option-grid button:hover {
+    border-color: #777;
+}
+
+.option-grid button.selected {
+    background: #111;
+    color: #fff;
+    border-color: #111;
+}
+
+.duration-grid button {
+    min-width: 90px;
+}
+
+/* ===== Summary ===== */
+
+.plan-summary {
+    margin-top: 30px;
+    padding: 25px;
+    background: #fff;
+    border: 1px solid #e5e5e5;
+    border-radius: 16px;
+}
+
+.summary-details {
+    margin-top: 18px;
+}
+
+.summary-details p {
+    font-size: 13px;
+    color: #555;
+    margin-bottom: 12px;
+}
+
+#summaryPlanName {
+    color: #111;
+    font-weight: 700;
+    font-size: 17px;
+}
+
+/* ===== Continue Button ===== */
+
+.continue-plan-button {
+    width: 100%;
+    margin-top: 20px;
+    padding: 17px;
+    background: #111;
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.continue-plan-button:hover:not(:disabled) {
+    background: #333;
+}
+
+.continue-plan-button:disabled {
+    background: #bbb;
+    cursor: not-allowed;
+}
+
+/* ===== Mobile ===== */
+
+
+@media (max-width: 700px) {
+
+    .plans-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        overflow: visible;
+    }
+
+    .plan-card {
+        padding: 13px 8px;
+        border-radius: 12px;
+    }
+
+    .plan-name {
+        font-size: 11px;
+    }
+
+    .plan-card h3 {
+        font-size: 19px;
+    }
+
+    .plan-card > p {
+        font-size: 10px;
+    }
+
+    .popular-label {
+        font-size: 7px;
+        padding: 5px 4px;
+        letter-spacing: 0;
+    }
+
+    .plan-card li {
+        font-size: 9px;
+        margin-bottom: 9px;
+    }
+
+    .plan-card ul {
+        min-height: 100px;
+    }
+
+    .select-plan-button {
+        padding: 10px 4px;
+        font-size: 10px;
+    }
+
+}
+
+.plan-price {
+    font-size: 22px;
+    font-weight: 800;
+    color: #111;
+    margin: 12px 0 4px;
+}
+
+.plan-price span {
+    font-size: 12px;
+    font-weight: 500;
+    color: #777;
+}
+
+.plan-price-note {
+    font-size: 11px;
+    color: #777;
+    margin: 0 0 10px;
+}

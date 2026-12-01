@@ -1,0 +1,207 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#FFFFFF">
+    <title>Quiz | Practice</title>
+  <link rel="stylesheet" href="loading.css">
+<script src="loading.js"></script>
+    <link rel="stylesheet" href="quiz.css">
+</head>
+<body class="quizz-loading">
+
+<div id="quizz-loader">
+    <div class="quizz-loader-content">
+
+        <!-- Official Quizz Logo -->
+        <img src="quizz~2.jpg" class="quizz-loader-logo">
+
+        <!-- Rotating Circle -->
+        <div class="quizz-loader-spinner"></div>
+
+    </div>
+</div>
+    <header class="top-header">
+    <div class="brand">
+        <div class="brand-logo">Q</div>
+        <div class="brand-text">
+            <h2>QUIZZ</h2>
+          
+        </div>
+    </div>
+
+    <div class="header-actions">
+        <button class="icon-button" id="updatesButton" aria-label="Notifications" type="button">
+            <!-- notification SVG -->
+          <svg viewBox="0 0 24 24">
+                <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+                <path d="M10 21h4"/>
+          </svg>
+        </button>
+
+        <button class="icon-button" id="settingsButton" aria-label="Settings" type="button">
+            <!-- settings SVG -->
+          <svg viewBox="0 0 24 24">
+                <path d="m19.4 15 1.4 1.1-1.5 2.6-1.7-.6a8 8 0 0 1-1.7 1l-.3 1.8h-3l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.6-1.5-2.6 1.4-1.1a8 8 0 0 1 0-2l-1.4-1.1 1.5-2.6 1.7.6a8 8 0 0 1 1.7-1l.3-1.8h3l.3 1.8a8 8 0 0 1 1.7 1l1.7-.6 1.5 2.6-1.4 1.1a8 8 0 0 1 0 2Z"/>
+          </svg>
+        </button>
+    </div>
+    </header>
+
+  <main class="quiz-app">
+
+    <!-- SUBJECTS AND CHAPTERS -->
+    <section id="selectionScreen">
+
+        <div class="page-heading">
+            <h1 id="selectionTitle">Quizz</h1>
+            <p id="selectionDescription">
+                Select a subject.
+            </p>
+        </div>
+
+        <!-- TEACHER SUGGESTION -->
+        <button id="suggestedQuizzesButton" class="suggested-entry">
+            <div class="suggested-icon">✦</div>
+            <div class="suggested-content">
+                <span class="suggested-label">TEACHER'S PICK</span>
+                <strong>Suggested Quiz</strong>
+                
+            </div>
+            <span class="suggested-arrow">›</span>
+        </button>
+
+        <div class="selection-heading">
+            <h3 id="selectionListHeading">All Subjects</h3>
+        </div>
+
+        <div id="selectionList" class="selection-list"></div>
+
+    </section>
+
+    <!-- QUESTION SCREEN -->
+    <section id="questionScreen" hidden>
+
+        <div class="question-topline">
+            <span id="questionCounter">Question 1 of 20</span>
+            <span id="scoreCounter">Score: 0</span>
+        </div>
+
+        <div class="progress-track">
+            <div id="progressBar"></div>
+        </div>
+        <div class="question-timer">
+    <span>TIME LEFT</span>
+    <strong id="timerValue">15s</strong>
+        </div>
+        <div class="question-card">
+            <span class="question-label">QUESTION</span>
+            <h2 id="questionText"></h2>
+            <div id="optionsList" class="options-list"></div>
+            <p id="feedbackMessage" aria-live="polite"></p>
+        </div>
+
+        <button id="nextButton" class="primary-button" disabled>
+            Next Question
+            <span>→</span>
+        </button>
+
+    </section>
+
+    <!-- RESULT SCREEN -->
+    <section id="resultScreen" hidden>
+
+        <div class="result-card">
+            <span class="result-label">PRACTICE COMPLETED</span>
+            <h2>Your Result</h2>
+
+            <strong id="finalScore" class="final-score">0 / 80</strong>
+
+            <div class="result-stats">
+                <div>
+                    <strong id="correctCount">0</strong>
+                    <span>Correct</span>
+                    <small id="correctExp" class="exp-earned">+0 EXP</small>
+                </div>
+                <div>
+                    <strong id="wrongCount">0</strong>
+                    <span>Wrong</span>
+                    <small id="wrongExp" class="exp-earned">+0 EXP</small>
+                </div>
+                <div>
+    <strong id="unansweredCount">0</strong>
+    <span>Unanswered</span>
+                </div>
+                <div>
+                    <strong id="accuracyValue">0%</strong>
+                    <span>Accuracy</span>
+                </div>
+            </div>
+
+            <div class="exp-summary">
+                <div id="perfectBonusRow" class="exp-row" hidden>
+                    <span>Perfect quiz bonus</span>
+                    <strong id="perfectBonusExp">+0 EXP</strong>
+                </div>
+                <div class="exp-row exp-total">
+                    <span>Total EXP earned</span>
+                    <strong id="totalExpEarned">+0 EXP</strong>
+                </div>
+            </div>
+
+            <p id="resultMessage"></p>
+
+            <button id="backToSubjects" class="primary-button">
+                Back to Subjects
+            </button>
+        </div>
+
+    </section>
+
+    <p id="statusMessage" class="status-message" role="status"></p>
+
+    <!-- BOTTOM NAVIGATION -->
+<nav class="bottom-navigation">
+
+    <a href="student.html" class="nav-item">
+        <svg viewBox="0 0 24 24">
+            <path d="m3 10 9-7 9 7"></path>
+            <path d="M5 9v12h14V9"></path>
+            <path d="M9 21v-7h6v7"></path>
+        </svg>
+        <span>Home</span>
+    </a>
+
+    <a href="quiz.html" class="nav-item active">
+        <svg viewBox="0 0 24 24">
+            <path d="m13 2-3 8H5l6 12 3-8h5L13 2Z"></path>
+        </svg>
+        <span>Quiz</span>
+    </a>
+
+    <a href="leaderboard.html" class="nav-item">
+        <svg viewBox="0 0 24 24">
+            <path d="M8 21h8M12 17v4"></path>
+            <path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"></path>
+            <path d="M7 6H3v2a5 5 0 0 0 5 5M17 6h4v2a5 5 0 0 1-5 5"></path>
+        </svg>
+        <span>Leaderboard</span>
+    </a>
+
+    <a href="student-profile.html" class="nav-item">
+        <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="8" r="4"></circle>
+            <path d="M4 21a8 8 0 0 1 16 0"></path>
+        </svg>
+        <span>Profile</span>
+    </a>
+
+</nav>
+
+</main>
+
+<script type="module" src="quiz.js"></script>
+</body>
+</html>

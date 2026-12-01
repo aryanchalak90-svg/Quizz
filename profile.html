@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#F0F8F5">
+    <title>My Profile | Quiz</title>
+  <link rel="stylesheet" href="loading.css">
+<script src="loading.js"></script>
+    <link rel="stylesheet" href="profile.css">
+</head>
+<body class="quizz-loading">
+  <div id="quizz-loader">
+    <div class="quizz-loader-content">
+
+        <!-- Official Quizz Logo -->
+        <img src="quizz~2.jpg" class="quizz-loader-logo">
+
+        <!-- Rotating Circle -->
+        <div class="quizz-loader-spinner"></div>
+
+    </div>
+  </div>
+<div class="profile-app">
+    <header class="page-header">
+        <h1>My Profile</h1>
+        <span class="header-label">STUDENT ACCOUNT</span>
+    </header>
+
+    <main class="profile-content">
+        <section class="identity-card">
+            <div class="profile-banner"></div>
+            <div class="identity-details">
+                <div class="profile-avatar" id="profileAvatar">S</div>
+                <h2 id="profileName">Loading profile...</h2>
+                <p id="profileUsername">@username</p>
+                <span class="coaching-label" id="profileCoaching">Loading coaching...</span>
+            </div>
+        </section>
+        <section class="rank-card">
+    <div class="rank-top">
+        <div>
+            <span class="rank-label">CURRENT RANK</span>
+            <h2 id="profileRank">Bronze</h2>
+        </div>
+        <div class="level-badge">
+            <span>LEVEL</span>
+            <strong id="profileLevel">1</strong>
+        </div>
+    </div>
+
+    <div class="exp-info">
+        <span>Experience Points</span>
+        <strong id="profileExp">0 EXP</strong>
+    </div>
+
+    <div class="exp-track">
+        <div id="expProgress"></div>
+    </div>
+
+    <p id="expProgressText">0 / 100 EXP to next level</p>
+        </section>
+
+        <section class="achievements-section">
+            <div class="section-heading">
+                <div>
+                    <h3>Achievements</h3>
+                    <p>Your permanent monthly-title achievements</p>
+                </div>
+            </div>
+            <div class="medal-grid">
+                <article class="medal-card gold-card">
+                    <div class="medal-icon">★</div>
+                    <strong id="goldMedals">0</strong>
+                    <span>Gold Medals</span>
+                </article>
+                <article class="medal-card silver-card">
+                    <div class="medal-icon">★</div>
+                    <strong id="silverMedals">0</strong>
+                    <span>Silver Medals</span>
+                </article>
+                <article class="medal-card bronze-card">
+                    <div class="medal-icon">★</div>
+                    <strong id="bronzeMedals">0</strong>
+                    <span>Bronze Medals</span>
+                </article>
+            </div>
+            <p class="achievement-note">Your achievements will appear here as you earn them.</p>
+        </section>
+
+        <section class="menu-section">
+            <h3>Account</h3>
+            <button class="menu-item" id="accountButton">
+                <span class="menu-icon">♙</span>
+                <span class="menu-copy"><strong>My Account</strong><small>Personal and account information</small></span>
+                <span class="chevron">›</span>
+            </button>
+            <button class="menu-item" id="securityButton">
+                <span class="menu-icon">⌑</span>
+                <span class="menu-copy"><strong>Security</strong><small>Password and account security</small></span>
+                <span class="chevron">›</span>
+            </button>
+        </section>
+
+        <section class="menu-section">
+            <h3>More</h3>
+            <button class="menu-item" id="termsButton">
+                <span class="menu-icon">▤</span>
+                <span class="menu-copy"><strong>Terms & Conditions</strong><small>Rules for using Quiz</small></span>
+                <span class="chevron">›</span>
+            </button>
+            <button class="menu-item" id="aboutButton">
+                <span class="menu-icon">ⓘ</span>
+                <span class="menu-copy"><strong>About Quiz</strong><small>About this learning platform</small></span>
+                <span class="chevron">›</span>
+            </button>
+            <button class="menu-item logout-item" id="logoutButton">
+                <span class="menu-icon">↪</span>
+                <span class="menu-copy"><strong>Logout</strong><small>Sign out from this account</small></span>
+                <span class="chevron">›</span>
+            </button>
+        </section>
+        <p class="page-version">QUIZ • STUDENT PORTAL</p>
+    </main>
+
+    <!-- BOTTOM NAVIGATION -->
+<nav class="bottom-navigation">
+
+    <a href="student.html" class="nav-item">
+        <svg viewBox="0 0 24 24">
+            <path d="m3 10 9-7 9 7"></path>
+            <path d="M5 9v12h14V9"></path>
+            <path d="M9 21v-7h6v7"></path>
+        </svg>
+        <span>Home</span>
+    </a>
+
+    <a href="quiz.html" class="nav-item">
+        <svg viewBox="0 0 24 24">
+            <path d="m13 2-3 8H5l6 12 3-8h5L13 2Z"></path>
+        </svg>
+        <span>Quiz</span>
+    </a>
+
+    <a href="leaderboard.html" class="nav-item">
+        <svg viewBox="0 0 24 24">
+            <path d="M8 21h8M12 17v4"></path>
+            <path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"></path>
+            <path d="M7 6H3v2a5 5 0 0 0 5 5M17 6h4v2a5 5 0 0 1-5 5"></path>
+        </svg>
+        <span>Leaderboard</span>
+    </a>
+
+    <a href="profile.html" class="nav-item active">
+        <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="8" r="4"></circle>
+            <path d="M4 21a8 8 0 0 1 16 0"></path>
+        </svg>
+        <span>Profile</span>
+    </a>
+
+</nav>
+</div>
+
+<div class="modal-backdrop" id="infoModal" hidden>
+    <section class="info-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <button class="modal-close" id="closeModal" aria-label="Close">×</button>
+        <h2 id="modalTitle">Details</h2>
+        <div id="modalContent"></div>
+    </section>
+</div>
+
+<script type="module" src="profile.js"></script>
+</body>
+</html>

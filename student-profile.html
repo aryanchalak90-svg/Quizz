@@ -1,0 +1,186 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#F0F8F5">
+    <title>Student Profile - Quizz</title>
+  <link rel="stylesheet" href="loading.css">
+<script src="loading.js"></script>
+    <link rel="stylesheet" href="student-profile.css">
+    <script type="module" src="student-profile.js"></script>
+</head>
+<body class="quizz-loading">
+<div id="quizz-loader">
+    <div class="quizz-loader-content">
+
+        <!-- Official Quizz Logo -->
+        <img src="quizz~2.jpg" class="quizz-loader-logo">
+
+        <!-- Rotating Circle -->
+        <div class="quizz-loader-spinner"></div>
+
+    </div>
+</div>
+<main class="profile-page">
+
+    <header class="profile-header">
+        <button id="backButton" class="back-button" aria-label="Back">←</button>
+        <h1>Student Profile</h1>
+    </header>
+
+    <section class="identity-section">
+        <div id="studentAvatar" class="profile-avatar">S</div>
+        <h2 id="studentName">Loading...</h2>
+        <p id="studentUsername">Loading...</p>
+        <p id="coachingName" class="coaching-name">Loading coaching...</p>
+    </section>
+
+    <section class="level-card">
+        <div class="rank-level-row">
+            <div>
+                <span class="section-label">CURRENT RANK</span>
+                <h2 id="studentRank">Bronze</h2>
+            </div>
+            <div class="level-number">
+                <span>LEVEL</span>
+                <strong id="studentLevel">1</strong>
+            </div>
+        </div>
+
+        <div class="exp-heading">
+            <span>Total Experience</span>
+            <strong id="totalExp">0 EXP</strong>
+        </div>
+
+        <div class="level-progress-track">
+            <div id="levelProgressBar" class="level-progress-fill"></div>
+        </div>
+
+        <div class="exp-details">
+            <span id="currentLevelExp">0 EXP</span>
+            <span id="nextLevelExp">100 EXP</span>
+        </div>
+
+        <p id="levelProgressText">0 EXP remaining for Level 2</p>
+    </section>
+
+    <section class="section-card">
+        <h2>Achievements</h2>
+        <div id="achievementsList" class="achievements-list">
+            <p class="loading-text">Loading achievements...</p>
+        </div>
+    </section>
+
+    <section class="section-card medal-section">
+        <div class="medal-heading">
+            <h2>Medal Collection</h2>
+            <span id="totalMedals">0 Medals</span>
+        </div>
+
+        <div class="medal-summary">
+            <div class="medal-count gold-medal">
+                <span>🥇</span>
+                <strong id="goldCount">0</strong>
+                <small>Gold</small>
+            </div>
+
+            <div class="medal-count silver-medal">
+                <span>🥈</span>
+                <strong id="silverCount">0</strong>
+                <small>Silver</small>
+            </div>
+
+            <div class="medal-count bronze-medal">
+                <span>🥉</span>
+                <strong id="bronzeCount">0</strong>
+                <small>Bronze</small>
+            </div>
+        </div>
+
+        <div id="medalList" class="medal-list">
+            <p class="loading-text">Loading medals...</p>
+        </div>
+    </section>
+
+    <section class="section-card">
+        <h2>Quiz Performance</h2>
+
+        <div class="performance-grid">
+            <div class="stat-item">
+                <span>Average Score</span>
+                <strong id="averageScore">—</strong>
+            </div>
+
+            <div class="stat-item">
+                <span>Best Score</span>
+                <strong id="bestScore">—</strong>
+            </div>
+
+            <div class="stat-item">
+                <span>Correct Answers</span>
+                <strong id="correctAnswers">—</strong>
+            </div>
+
+            <div class="stat-item">
+                <span>Wrong Answers</span>
+                <strong id="wrongAnswers">—</strong>
+            </div>
+        </div>
+    </section>
+
+    <!-- INDIVIDUAL ANALYTICS -->
+
+    <section class="section-card graph-section">
+
+        <div class="graph-heading">
+            <h2>Performance Graph</h2>
+
+            <select id="graphMetric">
+                <option value="score">Score</option>
+                <option value="accuracy">Accuracy</option>
+                <option value="distribution">Answer Distribution</option>
+            </select>
+        </div>
+
+        <div class="range-selector">
+            <button class="range-button active" data-range="7">7 Days</button>
+            <button class="range-button" data-range="30">30 Days</button>
+            <button class="range-button" data-range="90">90 Days</button>
+        </div>
+
+        <div id="graphValue" class="graph-value">0</div>
+
+        <div id="graphArea" class="graph-area">
+            <p class="loading-text">Loading graph...</p>
+        </div>
+
+        <div id="graphPointDetails" class="graph-point-details">
+            Select a graph point to see details.
+        </div>
+
+        <!-- ANSWER DISTRIBUTION -->
+
+        <div id="graphDistribution" class="graph-distribution" style="display:none">
+
+            <div class="distribution-date-controls">
+                <button id="distributionPrev" class="date-nav-button">‹</button>
+                <span id="distributionDate">Date</span>
+                <button id="distributionNext" class="date-nav-button">›</button>
+            </div>
+
+            <div id="distributionDonut" class="distribution-donut"></div>
+
+            <div id="distributionTotal" class="distribution-total">0 Answers</div>
+
+            <div id="distributionLegend" class="distribution-legend"></div>
+
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+</html>

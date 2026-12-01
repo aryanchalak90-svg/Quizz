@@ -1,0 +1,94 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#F0F8F5">
+    <title>Coaching Profile | Quiz</title>
+    <link rel="stylesheet" href="coaching-profile.css">
+    <script type="module" src="coaching-profile.js"></script>
+</head>
+<body>
+
+    <header class="topbar">
+        <button class="back-button" id="backButton" aria-label="Go back">←</button>
+        <h1>Coaching Profile</h1>
+        <span class="topbar-space"></span>
+    </header>
+
+    <main class="content">
+
+        <section class="profile-heading">
+            <div class="logo-preview" id="logoPreview">
+                <span id="logoInitial">C</span>
+            </div>
+            <div>
+                <h2 id="previewCoachingName">Your Coaching</h2>
+                <p id="previewTeacherName">Teacher Name</p>
+                <span class="profile-code" id="previewCode">CLASS-0000</span>
+            </div>
+        </section>
+
+        <form id="profileForm">
+
+            <section class="form-section">
+                <h3>Basic Information</h3>
+
+                <label for="coachingName">Coaching Name</label>
+                <input id="coachingName" type="text"
+                    placeholder="Enter coaching name" required>
+
+                <label for="teacherName">Teacher Name</label>
+                <input id="teacherName" type="text"
+                    placeholder="Enter teacher name" required>
+
+                <label for="logoUrl">Logo Image URL</label>
+                <input id="logoUrl" type="url"
+                    placeholder="https://example.com/logo.png">
+
+                <label for="description">About Coaching</label>
+                <textarea id="description" rows="3"
+                    placeholder="Write a short description"></textarea>
+
+                <label for="city">City</label>
+                <input id="city" type="text"
+                    placeholder="Enter city">
+            </section>
+
+            <section class="form-section">
+                <h3>Subjects</h3>
+                <p class="helper-text">
+                    Enter subjects separated by commas.
+                </p>
+                <input id="subjects" type="text"
+                    placeholder="e.g. Maths, Science, English">
+            </section>
+
+            <section class="form-section">
+                <h3>Profile Visibility</h3>
+                <label class="visibility-option">
+                    <span>
+                        <strong>Show in Coaching Explore</strong>
+                        <small>Allow students to discover your coaching.</small>
+                    </span>
+                    <input id="isDiscoverable" type="checkbox">
+                </label>
+            </section>
+
+            <div class="form-actions">
+                <button type="button" class="cancel-button" id="cancelButton">
+                    Cancel
+                </button>
+                <button type="submit" class="save-button" id="saveButton">
+                    Save Profile
+                </button>
+            </div>
+
+            <p id="saveMessage" class="save-message"></p>
+
+        </form>
+    </main>
+
+</body>
+</html>

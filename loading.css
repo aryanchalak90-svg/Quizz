@@ -1,0 +1,62 @@
+/* ===== QUIZZ GLOBAL LOADING SCREEN ===== */
+
+#quizz-loader {
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: white;
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+/* Hide loader */
+#quizz-loader.hide {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+/* Loader content */
+.quizz-loader-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+}
+
+/* Official logo */
+.quizz-loader-logo {
+    width: 120px;
+    height: 120px;
+    object-fit: contain;
+}
+
+/* Rotating circle */
+.quizz-loader-spinner {
+    width: 30px;
+    height: 30px;
+    border: 3px solid #DCEBE5;
+    border-top: 3px solid #075B50;
+    border-radius: 50%;
+    animation: quizz-spin 0.8s linear infinite;
+}
+
+/* Rotation */
+@keyframes quizz-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Prevent page flash while loading */
+body.quizz-loading {
+    overflow: hidden;
+}
+
+body.quizz-loading > *:not(#quizz-loader) {
+    visibility: hidden;
+}

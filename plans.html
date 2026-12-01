@@ -1,0 +1,206 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Choose Plan | Quizz</title>
+    <link rel="stylesheet" href="plans.css">
+</head>
+
+<body>
+
+    <header class="plans-header">
+        <div class="brand">Quizz</div>
+        <a href="index.html" class="back-link">← Back</a>
+    </header>
+
+    <main class="plans-container">
+
+        <!-- Hero -->
+        <section class="plans-hero">
+            <p class="eyebrow">SUBSCRIPTION PLANS</p>
+            <h1>Choose Your Plan</h1>
+            <p>Everything you need to manage your coaching and students.</p>
+        </section>
+
+        <!-- Features -->
+        <section class="features-grid">
+
+            <div class="feature-item">
+                <span class="feature-icon">♙</span>
+                <p>Manage Students</p>
+            </div>
+
+            <div class="feature-item">
+                <span class="feature-icon">✓</span>
+                <p>Take Quizzes</p>
+            </div>
+
+            <div class="feature-item">
+                <span class="feature-icon">◷</span>
+                <p>Track Progress</p>
+            </div>
+
+            <div class="feature-item">
+                <span class="feature-icon">↗</span>
+                <p>Grow Better</p>
+            </div>
+
+        </section>
+
+        
+<!-- Recommended Plans -->
+<section class="recommended-section">
+
+    <h2>Recommended Plans</h2>
+    <p class="section-description">
+        Choose one plan or create your own.
+    </p>
+
+    <div class="plans-grid">
+
+        <!-- Starter -->
+        <div class="plan-card" data-plan="Starter"
+             data-students="50" data-duration="1">
+
+            <span class="plan-name">Starter</span>
+            <h3>50</h3>
+            <p>Students · 1 Month</p>
+          <div class="plan-price">₹149 <span>/ month</span></div>
+
+            <div class="plan-divider"></div>
+
+            <ul>
+                <li>50 student capacity</li>
+                <li>All quiz features</li>
+                <li>Progress tracking</li>
+            </ul>
+
+            <button type="button" class="select-plan-button">
+                Select
+            </button>
+
+        </div>
+
+        <!-- Growth -->
+        <div class="plan-card" data-plan="Growth"
+             data-students="100" data-duration="1">
+
+            <span class="popular-label">MOST POPULAR</span>
+            <span class="plan-name">Growth</span>
+
+            <h3>100</h3>
+            <p>Students · 1 Month</p>
+          <div class="plan-price">₹249 <span>/ month</span></div>
+
+            <div class="plan-divider"></div>
+
+            <ul>
+                <li>100 student capacity</li>
+                <li>All quiz features</li>
+                <li>Progress tracking</li>
+            </ul>
+
+            <button type="button" class="select-plan-button">
+                Select
+            </button>
+
+        </div>
+
+        <!-- Annual -->
+        <div class="plan-card" data-plan="Annual"
+             data-students="100" data-duration="12">
+
+            <span class="plan-name">Annual</span>
+            <h3>100</h3>
+            <p>Students · 1 Year</p>
+          <div class="plan-price">₹2,389 <span>/ year</span></div>
+<div class="plan-price-note">Equivalent to ₹199/month</div>
+
+            <div class="plan-divider"></div>
+
+            <ul>
+                <li>100 student capacity</li>
+                <li>All quiz features</li>
+                <li>Progress tracking</li>
+            </ul>
+
+            <button type="button" class="select-plan-button">
+                Select
+            </button>
+
+        </div>
+
+    </div>
+
+</section>
+
+        <!-- Custom Plan -->
+        <section class="custom-plan-section">
+
+            <h2>Build Your Own Plan</h2>
+            <p class="section-description">
+                Customize your student capacity and subscription duration.
+            </p>
+
+            <!-- Student Capacity -->
+            <div class="custom-option">
+
+                <h3>Student Capacity</h3>
+
+                <div class="option-grid" id="studentOptions">
+
+                    <button type="button" data-students="20">20</button>
+                    <button type="button" data-students="50">50</button>
+                    <button type="button" data-students="100">100</button>
+                    <button type="button" data-students="150">150</button>
+
+                </div>
+
+            </div>
+
+            <!-- Duration -->
+            <div class="custom-option">
+
+                <h3>Duration</h3>
+
+                <div class="option-grid duration-grid" id="durationOptions">
+
+                    <button type="button" data-duration="1">1 Month</button>
+                    <button type="button" data-duration="2">2 Months</button>
+                    <button type="button" data-duration="3">3 Months</button>
+                    <button type="button" data-duration="6">6 Months</button>
+                    <button type="button" data-duration="12">1 Year</button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Selected Plan Summary -->
+        <section class="plan-summary" id="planSummary">
+
+            <h2>Selected Plan</h2>
+
+            <div class="summary-details">
+                <p id="summaryPlanName">No plan selected</p>
+                <p id="summaryStudents">Student capacity: —</p>
+                <p id="summaryDuration">Duration: —</p>
+                <p id="summaryPrice">Price: To be determined</p>
+            </div>
+
+        </section>
+
+        <!-- Continue -->
+        <button id="continuePlanButton" class="continue-plan-button" disabled>
+            Continue
+        </button>
+
+    </main>
+
+    <script src="plans.js"></script>
+
+</body>
+</html>

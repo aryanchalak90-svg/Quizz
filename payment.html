@@ -1,0 +1,102 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment | Quizz</title>
+    <link rel="stylesheet" href="payment.css">
+</head>
+<body>
+
+<header class="payment-header">
+    <div class="payment-brand">Quizz</div>
+    <span class="secure-label">Manual UPI Checkout</span>
+</header>
+
+<main class="payment-container">
+
+    <section class="payment-hero">
+        <p class="payment-eyebrow">SUBSCRIPTION</p>
+        <h1>Complete Your Purchase</h1>
+        <p>Review your plan and make the payment.</p>
+    </section>
+
+    <section class="order-card">
+        <h2>Order Summary</h2>
+
+        <div class="order-details">
+            <div class="order-row">
+                <span>Plan</span>
+                <strong id="paymentPlanName">Loading...</strong>
+            </div>
+            <div class="order-row">
+                <span>Student capacity</span>
+                <strong id="paymentStudents">—</strong>
+            </div>
+            <div class="order-row">
+                <span>Duration</span>
+                <strong id="paymentDuration">—</strong>
+            </div>
+            <div class="order-row">
+                <span>Coaching</span>
+                <strong id="paymentCoachingName">—</strong>
+            </div>
+            <div class="order-row">
+                <span>Teacher</span>
+                <strong id="paymentTeacherName">—</strong>
+            </div>
+        </div>
+
+        <div class="order-total">
+            <span>Total Amount</span>
+            <strong id="paymentPrice">₹0</strong>
+        </div>
+    </section>
+
+    <section class="payment-method-card">
+        <h2>Pay using UPI</h2>
+        <p>Scan this QR code using any UPI app.</p>
+
+        <img
+            src="upi-qr.png"
+            alt="Quizz UPI payment QR code"
+            class="upi-qr"
+        >
+
+        <p class="payment-security">
+            Make sure the displayed amount matches your order.
+        </p>
+
+        <label for="transactionReference">
+            UPI Transaction Reference
+        </label>
+
+        <input
+            type="text"
+            id="transactionReference"
+            placeholder="Enter transaction reference"
+            autocomplete="off"
+        >
+
+        <button id="submitPaymentButton" disabled>
+            Submit Payment Details
+        </button>
+
+        <p id="paymentMessage"></p>
+
+        <p class="payment-security">
+            Your subscription activates only after payment verification.
+        </p>
+    </section>
+
+    <p class="payment-footer">
+        Quizz Subscription Checkout
+    </p>
+
+</main>
+
+<script type="module" src="payment.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#F0F8F5">
+    <title>Student Dashboard | Quiz</title>
+  <link rel="stylesheet" href="loading.css">
+<script src="loading.js"></script>
+    <link rel="stylesheet" href="student.css">
+</head>
+<body class="quizz-loading">
+<div id="quizz-loader">
+    <div class="quizz-loader-content">
+
+        <!-- Official Quizz Logo -->
+        <img src="quizz~2.jpg" class="quizz-loader-logo">
+
+        <!-- Rotating Circle -->
+        <div class="quizz-loader-spinner"></div>
+
+    </div>
+</div>
+<div class="student-app">
+
+    <!-- HEADER -->
+    <header class="student-header">
+
+    <a href="student-profile.html?view=student"
+       class="header-student"
+       style="text-decoration:none;color:inherit;">
+
+        <div class="header-student-avatar" id="headerStudentAvatar">S</div>
+
+        <div class="header-student-info">
+            <strong id="headerStudentName">Student</strong>
+            <span id="headerStudentRank">Bronze · Level 1</span>
+        </div>
+
+    </a>
+
+    <div class="header-actions">
+
+        <button class="icon-button" id="updatesButton" aria-label="Notifications">
+            <svg viewBox="0 0 24 24">
+                <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+                <path d="M10 21h4"/>
+            </svg>
+        </button>
+
+        <button class="icon-button" id="settingsButton" aria-label="Settings">
+            <svg viewBox="0 0 24 24">
+                <path d="m19.4 15 1.4 1.1-1.5 2.6-1.7-.6a8 8 0 0 1-1.7 1l-.3 1.8h-3l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.6-1.5-2.6 1.4-1.1a8 8 0 0 1 0-2l-1.4-1.1 1.5-2.6 1.7.6a8 8 0 0 1 1.7-1l.3-1.8h3l.3 1.8a8 8 0 0 1 1.7 1l1.7-.6 1.5 2.6-1.4 1.1a8 8 0 0 1 0 2Z"/>
+      </svg>
+        </button>
+
+    </div>
+
+    </header>
+
+    <main class="student-content">
+
+        <!-- COACHING NAME -->
+        <div class="header-coaching">
+            <div class="coaching-logo" id="coachingLogo">C</div>
+            <div class="header-coaching-info">
+                <strong id="headerCoachingName">My Coaching</strong>
+            </div>
+        </div>
+
+        <!-- SUBJECT PERFORMANCE -->
+        <section class="section">
+            <div class="section-heading">
+                <div>
+                    <h4>Subject Performance</h4>
+                </div>
+                <span class="section-marker">YOUR SCORES</span>
+            </div>
+
+            <div class="subject-scroll" id="subjectScroll">
+                <div class="subject-grid" id="subjectGrid">
+                    <div class="subject-loading">Loading your subjects...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SUGGESTED QUIZ -->
+        <section class="section">
+            <div class="section-heading">
+                <div>
+                    <h4>Suggested for You</h4>
+                </div>
+                <span class="section-marker pinned-marker">PINNED</span>
+            </div>
+
+            <div class="suggested-quiz-card" id="suggestedQuizCard">
+                <div class="suggested-quiz-top">
+                    <span class="quiz-subject-tag" id="suggestedQuizTitle">Suggested Quiz</span>
+                    <span class="quiz-type-tag">Teacher's Pick</span>
+                </div>
+
+                <h3 id="suggestedQuizChapter">Your next practice challenge</h3>
+
+                <p class="suggested-quiz-description">
+                    Your teacher's recommended quiz will appear here.
+                </p>
+
+                <div class="suggested-quiz-footer">
+                    <span>Practice regularly to improve</span>
+                    <button class="primary-button" id="startSuggestedQuiz" type="button">
+                        Explore Quiz <span>→</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TEACHER'S NOTICE -->
+        <section class="section">
+            <div class="section-heading">
+                <div>
+                    <h4>Teacher's Notice</h4>
+                </div>
+                <button class="text-button" id="viewAllNotices" type="button">
+                    View all
+                </button>
+            </div>
+
+            <div class="notice-list" id="noticeList">
+                <article class="notice-card">
+                    <div class="notice-icon">!</div>
+                    <div class="notice-content">
+                        <div class="notice-topline">
+                            <span class="notice-category">Announcement</span>
+                            <span class="notice-date">Latest</span>
+                        </div>
+                        <h3 id="noticeTitle">No announcements yet</h3>
+                        <p id="noticeMessage">
+                            Your teacher's announcements will appear here.
+                        </p>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="bottom-navigation">
+
+        <button class="nav-item active" data-page="student">
+            <svg viewBox="0 0 24 24">
+                <path d="m3 10 9-7 9 7"></path>
+                <path d="M5 9v12h14V9"></path>
+                <path d="M9 21v-7h6v7"></path>
+            </svg>
+            <span>Home</span>
+        </button>
+
+        <button class="nav-item" data-page="quiz" id="quizNavButton">
+    <svg viewBox="0 0 24 24">
+        <path d="m13 2-3 8H5l6 12 3-8h5L13 2Z"></path>
+    </svg>
+    <span>Quiz</span>
+        </button>
+
+        <a href="leaderboard.html" class="nav-item">
+            <svg viewBox="0 0 24 24">
+                <path d="M8 21h8M12 17v4"></path>
+                <path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"></path>
+                <path d="M7 6H3v2a5 5 0 0 0 5 5M17 6h4v2a5 5 0 0 1-5 5"></path>
+            </svg>
+            <span>Leaderboard</span>
+        </a>
+
+        <button class="nav-item" data-page="profile">
+            <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="8" r="4"></circle>
+                <path d="M4 21a8 8 0 0 1 16 0"></path>
+            </svg>
+            <span>Profile</span>
+        </button>
+
+    </nav>
+
+</div>
+
+<script type="module" src="student.js"></script>
+</body>
+</html>

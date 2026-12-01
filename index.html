@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Quiz</title>
+    <meta name="description" content="Quiz learning platform">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <main class="page">
+
+        <!-- Brand -->
+        <header class="brand">
+            <h1>Quiz</h1>
+          <p id="authMessage" class="auth-message"></p>
+        </header>
+
+      
+
+        <!-- Account Switcher -->
+        <div class="account-switcher" role="tablist">
+
+            <button
+                class="switch-option active"
+                id="studentTab"
+                type="button"
+                role="tab"
+                aria-selected="true">
+                Student Account
+            </button>
+
+            <button
+                class="switch-option"
+                id="coachingTab"
+                type="button"
+                role="tab"
+                aria-selected="false">
+                Coaching Account
+            </button>
+
+        </div>
+
+        <!-- Account Form -->
+        <section class="account-section">
+
+            <!-- Student -->
+            <div id="studentForm" class="account-form">
+
+                <div class="form-heading">
+                    <h2>Student Account</h2>
+                    <p>Join your coaching and start learning.</p>
+                </div>
+
+                <form id="studentAccountForm">
+
+                    <div class="field">
+                        <label for="studentName">Name</label>
+                        <input
+                            id="studentName"
+                            name="studentName"
+                            type="text"
+                            placeholder="Enter your name"
+                            autocomplete="name">
+                    </div>
+
+                    <div class="field">
+                        <label for="studentUsername">Username</label>
+                        <input
+                            id="studentUsername"
+                            name="studentUsername"
+                            type="text"
+                            placeholder="Choose a username"
+                            autocomplete="username">
+                    </div>
+
+                    <div class="field">
+                        <label for="coachingCode">Coaching Code</label>
+                        <input
+                            id="coachingCode"
+                            name="coachingCode"
+                            type="text"
+                            placeholder="Enter coaching code"
+                            autocomplete="off">
+                    </div>
+
+                    <button
+                        class="google-button"
+                        id="studentGoogleButton"
+                        type="button">
+                        <span class="google-mark">G</span>
+                        <span>Continue with Google</span>
+                    </button>
+
+                </form>
+
+            </div>
+
+            <!-- Coaching -->
+            <div id="coachingForm" class="account-form hidden">
+
+                <div class="form-heading">
+                    <h2>Coaching Account</h2>
+                    <p>Create and manage your coaching.</p>
+                </div>
+
+                <form id="coachingAccountForm">
+
+                    <div class="field">
+                        <label for="coachingName">Coaching Name</label>
+                        <input
+                            id="coachingName"
+                            name="coachingName"
+                            type="text"
+                            placeholder="Enter coaching name"
+                            autocomplete="organization">
+                    </div>
+
+                    <div class="field">
+                        <label for="teacherName">Teacher Name</label>
+                        <input
+                            id="teacherName"
+                            name="teacherName"
+                            type="text"
+                            placeholder="Enter teacher name"
+                            autocomplete="name">
+                    </div>
+
+                  <!-- Subscription Plan -->
+<div class="plan-selection-field">
+
+    <label>Subscription Plan</label>
+
+    <button type="button" id="selectPlanButton" class="plan-selection-box">
+
+        <div class="plan-selection-content">
+            <span class="plan-selection-title" id="planSelectionTitle">
+                No plan selected
+            </span>
+
+            <span class="plan-selection-description" id="planSelectionDescription">
+                Choose a plan for your coaching
+            </span>
+        </div>
+
+        <span class="plan-selection-arrow">→</span>
+
+    </button>
+
+</div>
+
+                    <button
+                        class="google-button"
+                        id="coachingGoogleButton"
+                        type="button">
+                        <span class="google-mark">G</span>
+                        <span>Continue with Google</span>
+                    </button>
+
+                </form>
+
+            </div>
+
+            <p class="security-note">
+                Your account is securely verified with Google.
+            </p>
+
+            
+
+        </section>
+
+        <footer>
+            <span>Quiz</span>
+        </footer>
+
+    </main>
+
+    <script type="module" src="script.js"></script>
+
+</body>
+</html>

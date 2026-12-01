@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coaching Profile | Quizz</title>
+<link rel="stylesheet" href="loading.css">
+<script src="loading.js"></script>
+    <link rel="stylesheet" href="C-profile.css">
+</head>
+<body class="quizz-loading">
+<div id="quizz-loader">
+    <div class="quizz-loader-content">
+
+        <!-- Official Quizz Logo -->
+        <img src="quizz~2.jpg" class="quizz-loader-logo">
+
+        <!-- Rotating Circle -->
+        <div class="quizz-loader-spinner"></div>
+
+    </div>
+</div>
+    <header class="top-header">
+        <div class="brand">QUIZZ</div>
+        <div class="header-label">Coaching Profile</div>
+    </header>
+
+    <main class="profile-container">
+
+        <!-- COVER -->
+        <section class="profile-cover-section">
+
+            <div class="cover" id="coverArea">
+                <img id="coverImage" alt="Coaching Cover">
+
+                <div class="cover-placeholder" id="coverPlaceholder">
+                    <span>Coaching Cover</span>
+                </div>
+
+                <button class="image-edit-btn cover-edit"
+                        id="coverUploadBtn">
+                    ✎
+                </button>
+
+                <input type="file"
+                       id="coverInput"
+                       accept="image/*"
+                       hidden>
+            </div>
+
+            <!-- LOGO -->
+            <div class="logo-wrapper">
+
+                <div class="logo-box" id="logoArea">
+
+                    <img id="logoImage" alt="Coaching Logo">
+
+                    <div class="logo-placeholder"
+                         id="logoPlaceholder">
+                        <span>Logo</span>
+                    </div>
+
+                    <button class="image-edit-btn logo-edit"
+                            id="logoUploadBtn">
+                        ✎
+                    </button>
+
+                </div>
+
+                <input type="file"
+                       id="logoInput"
+                       accept="image/*"
+                       hidden>
+
+            </div>
+
+        </section>
+
+
+        <!-- IDENTITY -->
+        <section class="identity-section">
+
+            <h1 id="coachingName">Loading Coaching...</h1>
+
+            <p class="teacher-name" id="teacherName"></p>
+
+            <div class="coaching-code">
+                <span class="code-label">COACHING CODE</span>
+                <span id="coachingCode">---</span>
+            </div>
+
+        </section>
+
+      <section class="profile-card membership-menu-card">
+    <div class="section-header">
+        <h2>Membership</h2>
+        <span class="membership-status">Manage</span>
+    </div>
+
+    <p>View your current plan, expiry date, renewals and payment history.</p>
+
+    <button onclick="window.location.href='membership.html'">
+        Manage Membership <span>›</span>
+    </button>
+      </section>
+
+
+        <!-- CLASSES -->
+        <section class="profile-card">
+
+            <h2>Classes</h2>
+
+            <div class="class-list">
+                <span class="class-chip">8th</span>
+                <span class="class-chip">9th</span>
+                <span class="class-chip">10th</span>
+            </div>
+
+        </section>
+
+
+        <!-- SUBJECTS -->
+        <section class="profile-card">
+
+            <h2>Subjects</h2>
+
+            <div id="subjectsContainer" class="subjects-container">
+                <span class="loading-text">Loading subjects...</span>
+            </div>
+
+        </section>
+
+
+        <!-- ABOUT -->
+        <section class="profile-card about-card">
+
+            <div class="section-header">
+                <h2>About Us</h2>
+
+                <button id="editAboutBtn" class="edit-about-btn">
+                    Edit
+                </button>
+            </div>
+
+            <div id="aboutDisplay" class="about-display">
+                No information added yet.
+            </div>
+
+            <div id="aboutEditor" class="about-editor hidden">
+
+                <textarea id="aboutInput"
+                          maxlength="1000"
+                          placeholder="Write something about your coaching..."></textarea>
+
+                <div class="about-footer">
+                    <span id="aboutCount">0/1000</span>
+
+                    <div class="about-actions">
+                        <button id="cancelAboutBtn" class="cancel-btn">
+                            Cancel
+                        </button>
+
+                        <button id="saveAboutBtn" class="save-btn">
+                            Save
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- BOTTOM NAVIGATION -->
+<nav class="bottom-navigation">
+
+    <a href="coaching.html" class="nav-item" data-page="coaching">
+        <svg viewBox="0 0 24 24">
+            <path d="m3 10 9-7 9 7"></path>
+            <path d="M5 9v12h14V9"></path>
+            <path d="M9 21v-7h6v7"></path>
+        </svg>
+        <span>Coaching</span>
+    </a>
+
+    <a href="customizationF.html" class="nav-item" data-page="customization">
+        <svg viewBox="0 0 24 24">
+            <path d="M3 6h18M3 12h18M3 18h18"></path>
+            <circle cx="8" cy="6" r="2"></circle>
+            <circle cx="16" cy="12" r="2"></circle>
+            <circle cx="10" cy="18" r="2"></circle>
+        </svg>
+        <span>Customization</span>
+    </a>
+
+    <a href="C-leaderboard.html" class="nav-item" data-page="leaderboard">
+        <svg viewBox="0 0 24 24">
+            <path d="M8 21h8M12 17v4"></path>
+            <path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"></path>
+            <path d="M7 6H3v2a5 5 0 0 0 5 5M17 6h4v2a5 5 0 0 1-5 5"></path>
+        </svg>
+        <span>Leaderboard</span>
+    </a>
+
+    <a href="C-profile.html" class="nav-item active" data-page="profile">
+        <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="8" r="4"></circle>
+            <path d="M4 21a8 8 0 0 1 16 0"></path>
+        </svg>
+        <span>Profile</span>
+    </a>
+
+</nav>
+
+
+    <script type="module" src="C-profile.js"></script>
+
+</body>
+</html>

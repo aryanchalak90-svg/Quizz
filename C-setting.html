@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#F0F8F5">
+    <title>Settings | Quiz</title>
+    <link rel="stylesheet" href="C-setting.css">
+</head>
+<body>
+<div class="settings-app">
+    <header class="page-header">
+        <button class="back-button" id="backButton" aria-label="Go back">‹</button>
+        <h1>Settings</h1>
+    </header>
+
+    <main class="settings-content">
+        <label class="search-box">
+            <span class="search-symbol">⌕</span>
+            <input id="settingsSearch" type="search" placeholder="Search settings" autocomplete="off">
+            <button id="clearSearch" type="button" aria-label="Clear search" hidden>×</button>
+        </label>
+
+        <button class="account-card setting-row" id="accountCard" data-search="coaching profile account name teacher coaching code">
+            <div class="account-avatar" id="accountAvatar">C</div>
+            <div class="account-copy">
+                <strong id="accountName">Loading...</strong>
+                <small id="accountSubtitle">Coaching account</small>
+            </div>
+            <span class="chevron">›</span>
+        </button>
+
+        <div class="settings-group">
+            <button class="setting-row" data-action="notifications" data-search="notifications alerts notices">
+                <span class="setting-icon icon-blue">♧</span>
+                <span class="setting-copy"><strong>Notifications</strong><small>Manage coaching alerts</small></span>
+                <span class="chevron">›</span>
+            </button>
+            <button class="setting-row" data-action="theme" data-search="appearance theme colour color customization">
+                <span class="setting-icon icon-yellow">◐</span>
+                <span class="setting-copy"><strong>Appearance</strong><small id="themeDescription">Current coaching theme</small></span>
+                <span class="chevron">›</span>
+            </button>
+        </div>
+
+        <div class="settings-group">
+            <button class="setting-row" data-action="account" data-search="coaching account information details teacher name email code">
+                <span class="setting-icon icon-cyan">♙</span>
+                <span class="setting-copy"><strong>Coaching Account</strong><small>Coaching and owner information</small></span>
+                <span class="chevron">›</span>
+            </button>
+            <button class="setting-row" data-action="security" data-search="password reset security email">
+                <span class="setting-icon icon-orange">▣</span>
+                <span class="setting-copy"><strong>Password &amp; Security</strong><small>Reset your login password</small></span>
+                <span class="chevron">›</span>
+            </button>
+        </div>
+
+        <div class="settings-group">
+            <button class="setting-row" data-action="privacy" data-search="privacy policy data">
+                <span class="setting-icon icon-green">◇</span>
+                <span class="setting-copy"><strong>Privacy Policy</strong></span>
+                <span class="chevron">›</span>
+            </button>
+            <button class="setting-row" data-action="terms" data-search="terms conditions rules">
+                <span class="setting-icon icon-purple">▤</span>
+                <span class="setting-copy"><strong>Terms &amp; Conditions</strong></span>
+                <span class="chevron">›</span>
+            </button>
+            <button class="setting-row" data-action="help" data-search="help support contact">
+                <span class="setting-icon icon-teal">?</span>
+                <span class="setting-copy"><strong>Help &amp; Support</strong></span>
+                <span class="chevron">›</span>
+            </button>
+            <button class="setting-row" data-action="about" data-search="about quiz version platform">
+                <span class="setting-icon icon-gray">ⓘ</span>
+                <span class="setting-copy"><strong>About Quiz</strong></span>
+                <span class="chevron">›</span>
+            </button>
+        </div>
+
+        <div class="settings-group">
+            <button class="setting-row logout-row" data-action="logout" data-search="logout sign out">
+                <span class="setting-icon icon-red">↪</span>
+                <span class="setting-copy"><strong>Logout</strong></span>
+                <span class="chevron">›</span>
+            </button>
+        </div>
+        <p class="page-footer">QUIZ • COACHING PORTAL</p>
+        <p class="no-results" id="noResults" hidden>No settings found.</p>
+    </main>
+</div>
+
+<div class="modal-backdrop" id="settingsModal" hidden>
+    <section class="info-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <button class="modal-close" id="closeModal" aria-label="Close">×</button>
+        <h2 id="modalTitle">Settings</h2>
+        <div id="modalContent"></div>
+    </section>
+</div>
+
+<script type="module" src="C-setting.js"></script>
+</body>
+</html>

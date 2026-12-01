@@ -1,0 +1,68 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#F0F8F5">
+    <title>Student Management - Quiz</title>
+  <link rel="stylesheet" href="loading.css">
+<script src="loading.js"></script>
+    <link rel="stylesheet" href="student-management.css">
+    <script type="module" src="student-management.js"></script>
+</head>
+<body class="quizz-loading">
+<div id="quizz-loader">
+    <div class="quizz-loader-content">
+
+        <!-- Official Quizz Logo -->
+        <img src="quizz~2.jpg" class="quizz-loader-logo">
+
+        <!-- Rotating Circle -->
+        <div class="quizz-loader-spinner"></div>
+
+    </div>
+</div>
+<main class="page">
+
+    <header class="page-header">
+        <button class="back-button" id="backButton" aria-label="Back">
+            <svg viewBox="0 0 24 24">
+                <path d="m15 18-6-6 6-6"></path>
+            </svg>
+        </button>
+
+        <div>
+            <h1>Student Management</h1>
+            <p id="coachingName">Loading coaching...</p>
+        </div>
+    </header>
+
+    <section class="content">
+
+        <div class="summary-row">
+            <div>
+                <h2>Students</h2>
+                <p>View your enrolled students</p>
+            </div>
+            <span class="student-total" id="studentTotal">0</span>
+        </div>
+
+        <label class="search-box">
+            <span>⌕</span>
+            <input
+                type="search"
+                id="studentSearch"
+                placeholder="Search student by name..."
+                autocomplete="off">
+        </label>
+
+        <div id="studentsList" class="students-list">
+            <p class="status-message">Loading students...</p>
+        </div>
+
+    </section>
+</main>
+
+</body>
+</html>

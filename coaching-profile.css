@@ -1,0 +1,231 @@
+
+:root {
+    --background: #F0F8F5;
+    --surface: #FFFFFF;
+    --primary: #075B50;
+    --secondary: #087F70;
+    --accent: #16A58A;
+    --soft: #EAF4F0;
+    --text: #18352F;
+    --muted: #718A83;
+    --border: #DCEBE5;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--background);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+}
+
+button, input, textarea {
+    font-family: inherit;
+}
+
+.topbar {
+    height: 62px;
+    padding: 0 17px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+}
+
+.topbar h1 {
+    margin: 0;
+    font-size: 18px;
+}
+
+.back-button {
+    width: 38px;
+    height: 38px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 24px;
+    cursor: pointer;
+}
+
+.topbar-space {
+    flex: 1;
+}
+
+.content {
+    width: 100%;
+    max-width: 600px;
+    margin: auto;
+    padding: 22px 17px 45px;
+}
+
+.profile-heading {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid var(--border);
+}
+
+.logo-preview {
+    width: 76px;
+    height: 76px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--soft);
+    color: var(--primary);
+    font-size: 30px;
+    font-weight: 700;
+}
+
+.logo-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.profile-heading h2 {
+    margin: 0 0 6px;
+    font-size: 20px;
+    overflow-wrap: anywhere;
+}
+
+.profile-heading p {
+    margin: 0 0 7px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.profile-code {
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.form-section {
+    margin-bottom: 23px;
+    padding-bottom: 21px;
+    border-bottom: 1px solid var(--border);
+}
+
+.form-section h3 {
+    margin: 0 0 17px;
+    font-size: 16px;
+}
+
+.form-section > label:not(.visibility-option) {
+    display: block;
+    margin: 14px 0 7px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.form-section input:not([type="checkbox"]),
+.form-section textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    outline: none;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 14px;
+}
+
+.form-section input:focus,
+.form-section textarea:focus {
+    border-color: var(--primary);
+}
+
+.form-section textarea {
+    resize: vertical;
+}
+
+.helper-text {
+    margin: -8px 0 12px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.visibility-option {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.visibility-option span {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.visibility-option strong {
+    font-size: 14px;
+}
+
+.visibility-option small {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.visibility-option input {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--primary);
+    flex-shrink: 0;
+}
+
+.form-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.form-actions button {
+    flex: 1;
+    min-height: 46px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.cancel-button {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+}
+
+.save-button {
+    border: 1px solid var(--primary);
+    background: var(--primary);
+    color: white;
+}
+
+.save-button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.save-message {
+    min-height: 18px;
+    margin-top: 13px;
+    text-align: center;
+    color: var(--primary);
+    font-size: 13px;
+}
+
+@media (min-width: 600px) {
+    .content {
+        padding-top: 30px;
+    }
+}

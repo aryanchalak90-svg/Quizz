@@ -1,0 +1,117 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Membership | Quizz</title>
+    <link rel="stylesheet" href="membership.css">
+</head>
+<body>
+
+    <main class="membership-page">
+
+        <!-- Universal Quizz Header -->
+        <header class="coaching-header">
+
+            <button class="icon-button back-button"
+                    onclick="window.location.href='C-profile.html'"
+                    aria-label="Back to Profile">
+                <svg viewBox="0 0 24 24">
+                    <path d="m15 18-6-6 6-6"/>
+                </svg>
+            </button>
+
+            <div class="app-brand">
+                <div class="app-logo">Q</div>
+                <span>QUIZZ</span>
+            </div>
+
+            <div class="header-actions">
+                <button class="icon-button" id="updatesButton" aria-label="Notifications">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+                        <path d="M10 21h4"/>
+                    </svg>
+                </button>
+
+                <button class="icon-button" id="settingsButton" aria-label="Settings">
+                    <svg viewBox="0 0 24 24">
+                        <path d="m19.4 15 .1.1 1.4 1.1-1.5 2.6-1.7-.6a8 8 0 0 1-1.7 1l-.3 1.8h-3l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.6-1.5-2.6 1.4-1.1a8 8 0 0 1 0-2l-1.4-1.1 1.5-2.6 1.7.6a8 8 0 0 1 1.7-1l.3-1.8h3l.3 1.8a8 8 0 0 1 1.7 1l1.7-.6 1.5 2.6-1.4 1.1a8 8 0 0 1 0 2Z"/>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <section class="page-heading">
+            <h1>Membership</h1>
+            <p>Manage your coaching subscription</p>
+        </section>
+
+        <section class="current-section">
+            <div class="section-heading">
+                <h2>Current Membership</h2>
+                <span id="currentStatus" class="status-badge">Loading</span>
+            </div>
+
+            <div class="current-card">
+                <p class="eyebrow">CURRENT PLAN</p>
+                <h2 id="currentPlan">Loading...</h2>
+                <p id="currentPlanInfo">Please wait...</p>
+
+                <div class="card-divider"></div>
+
+                <p class="eyebrow">DAYS REMAINING</p>
+                <div class="remaining">
+                    <span id="daysRemaining">--</span>
+                    <span>Days</span>
+                </div>
+
+                <p class="expiry-text">
+                    Expires on <strong id="currentExpiry">--</strong>
+                </p>
+            </div>
+        </section>
+
+        <section class="details-section">
+            <h2>Membership Details</h2>
+
+            <div class="detail-row">
+                <span>Membership started</span>
+                <strong id="membershipStarted">--</strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Current plan</span>
+                <strong id="detailsPlan">--</strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Student capacity</span>
+                <strong id="detailsStudents">--</strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Amount paid</span>
+                <strong id="detailsAmount">--</strong>
+            </div>
+        </section>
+
+        <section class="history-section">
+            <h2>Membership History</h2>
+            <div id="membershipHistory">
+                <p class="empty-history">
+                    Membership records will appear here.
+                </p>
+            </div>
+        </section>
+
+        <footer>
+            QUIZZ · Practice Smarter. Score Higher.
+        </footer>
+
+    </main>
+
+    <script type="module" src="membership.js"></script>
+</body>
+</html>

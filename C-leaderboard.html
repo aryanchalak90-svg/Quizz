@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coaching Leaderboard</title>
+  <link rel="stylesheet" href="loading.css">
+<script src="loading.js"></script>
+    <link rel="stylesheet" href="C-leaderboard.css">
+</head>
+<body class="quizz-loading">
+<div id="quizz-loader">
+    <div class="quizz-loader-content">
+
+        <!-- Official Quizz Logo -->
+        <img src="quizz~2.jpg" class="quizz-loader-logo">
+
+        <!-- Rotating Circle -->
+        <div class="quizz-loader-spinner"></div>
+
+    </div>
+</div>
+    <header class="top-header">
+    <div class="brand">
+        <div class="brand-logo">Q</div>
+        <div class="brand-text">
+            <h2>QUIZZ</h2>
+        </div>
+    </div>
+
+    <div class="header-actions">
+        <button class="icon-button" id="updatesButton" aria-label="Notifications">
+            <svg viewBox="0 0 24 24">
+                <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+                <path d="M10 21h4"/>
+            </svg>
+        </button>
+
+        <button class="icon-button" id="settingsButton" aria-label="Settings">
+            <svg viewBox="0 0 24 24">
+                <!--path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/>-->/
+                <path d="m19.4 15 1.4 1.1-1.5 2.6-1.7-.6a8 8 0 0 1-1.7 1l-.3 1.8h-3l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.6-1.5-2.6 1.4-1.1a8 8 0 0 1 0-2l-1.4-1.1 1.5-2.6 1.7.6a8 8 0 0 1 1.7-1l.3-1.8h3l.3 1.8a8 8 0 0 1 1.7 1l1.7-.6 1.5 2.6-1.4 1.1a8 8 0 0 1 0 2Z"/>
+            </svg>
+        </button>
+    </div>
+    </header>
+
+    <main class="main-container">
+
+        <section class="page-heading">
+            <h1>Leaderboard</h1>
+            <p>Compete. Improve. Lead.</p>
+        </section>
+
+        <!-- Dynamic subject switcher -->
+        <section class="subject-section">
+            <div id="subjectTabs" class="subject-tabs">
+                <p class="loading-text">Loading subjects...</p>
+            </div>
+        </section>
+
+        <!-- Overall rankings -->
+        <section class="overall-section">
+
+            <div class="section-heading">
+                <h2 id="overallTitle">Overall Rankings</h2>
+                <p>Top performers in this subject</p>
+            </div>
+
+            <!-- Top 3 -->
+            <div class="podium">
+
+                <div class="podium-card second-place">
+                    <div class="podium-medal">🥈</div>
+                    <div class="podium-avatar" id="secondAvatar">2</div>
+                    <h3 id="secondName">—</h3>
+                    <p id="secondUsername">@—</p>
+                    <strong id="secondScore">0 pts</strong>
+                    <div class="podium-base">2</div>
+                </div>
+
+                <div class="podium-card first-place">
+                    <div class="podium-medal">🥇</div>
+                    <div class="podium-avatar" id="firstAvatar">1</div>
+                    <h3 id="firstName">—</h3>
+                    <p id="firstUsername">@—</p>
+                    <strong id="firstScore">0 pts</strong>
+                    <div class="podium-base">1</div>
+                </div>
+
+                <div class="podium-card third-place">
+                    <div class="podium-medal">🥉</div>
+                    <div class="podium-avatar" id="thirdAvatar">3</div>
+                    <h3 id="thirdName">—</h3>
+                    <p id="thirdUsername">@—</p>
+                    <strong id="thirdScore">0 pts</strong>
+                    <div class="podium-base">3</div>
+                </div>
+
+            </div>
+
+            <!-- All rankings -->
+            <div class="ranking-heading">
+                <h2>All Rankings</h2>
+                <span id="studentCount" hidden></span>
+            </div>
+
+            <div id="rankingList" class="ranking-list">
+                <p class="loading-text">Loading rankings...</p>
+            </div>
+
+
+        </section>
+
+        <!-- Chapter rankings -->
+        <section class="chapter-section">
+
+            <div class="section-heading">
+                <h2>Chapter Rankings</h2>
+                <p>Compare performance chapter-wise</p>
+            </div>
+
+            <div class="chapter-selectors">
+
+                <div class="select-group">
+                    <label for="chapterSubject">Subject</label>
+                    <select id="chapterSubject">
+                        <option value="">Select subject</option>
+                    </select>
+                </div>
+
+                <div class="select-group">
+                    <label for="chapterSelect">Chapter</label>
+                    <select id="chapterSelect" disabled>
+                        <option value="">Select chapter</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="selected-chapter-card">
+                <h3 id="selectedChapterTitle">Select a chapter</h3>
+                <p>Chapter-wise performance rankings</p>
+            </div>
+
+            <div class="ranking-heading">
+                <h2>Chapter Rankings</h2>
+                <span id="chapterStudentCount" hidden></span>
+            </div>
+
+            <div id="chapterRankingList" class="ranking-list">
+                <p class="empty-text">Select a chapter to view rankings.</p>
+            </div>
+
+
+        </section>
+
+    </main>
+  <!-- BOTTOM NAVIGATION -->
+<nav class="bottom-navigation">
+
+    <a href="coaching.html" class="nav-item">
+        <svg viewBox="0 0 24 24">
+            <path d="m3 10 9-7 9 7"></path>
+            <path d="M5 9v12h14V9"></path>
+            <path d="M9 21v-7h6v7"></path>
+        </svg>
+        <span>Coaching</span>
+    </a>
+
+    <a href="customizationF.html" class="nav-item">
+        <svg viewBox="0 0 24 24">
+            <path d="M3 6h18M3 12h18M3 18h18"></path>
+            <circle cx="8" cy="6" r="2"></circle>
+            <circle cx="16" cy="12" r="2"></circle>
+            <circle cx="10" cy="18" r="2"></circle>
+        </svg>
+        <span>Customization</span>
+    </a>
+
+    <a href="C-leaderboard.html" class="nav-item active">
+        <svg viewBox="0 0 24 24">
+            <path d="M8 21h8M12 17v4"></path>
+            <path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"></path>
+            <path d="M7 6H3v2a5 5 0 0 0 5 5M17 6h4v2a5 5 0 0 1-5 5"></path>
+        </svg>
+        <span>Leaderboard</span>
+    </a>
+
+    <a href="C-profile.html" class="nav-item">
+        <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="8" r="4"></circle>
+            <path d="M4 21a8 8 0 0 1 16 0"></path>
+        </svg>
+        <span>Profile</span>
+    </a>
+
+</nav>
+
+    <script type="module" src="C-leaderboard.js"></script>
+
+</body>
+</html>
