@@ -334,6 +334,9 @@ body {
 
 /* GRAPH */
 
+
+/* GRAPH */
+
 .graph-heading {
     display: flex;
     justify-content: space-between;
@@ -356,51 +359,38 @@ body {
     outline: none;
 }
 
-.range-selector {
-    display: flex;
-    gap: 8px;
-    margin-top: 20px;
-}
-
-.range-button {
-    flex: 1;
-    padding: 9px 5px;
-    border: 1px solid var(--border, #DCEBE5);
-    border-radius: 8px;
-    background: var(--surface, white);
+.graph-period {
+    margin-top: 10px;
     color: var(--muted, #718A83);
     font-size: 12px;
-    cursor: pointer;
-}
-
-.range-button.active {
-    background: var(--primary, #075B50);
-    color: white;
-    border-color: var(--primary, #075B50);
+    font-weight: 600;
 }
 
 .graph-value {
     font-size: 27px;
     font-weight: 700;
     color: var(--primary, #075B50);
-    margin-top: 22px;
+    margin-top: 20px;
+    font-variant-numeric: tabular-nums;
 }
 
 .graph-area {
     width: 100%;
-    min-height: 210px;
+    height: 250px;
+    min-height: 250px;
     margin-top: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
     border-bottom: 1px solid var(--border, #DCEBE5);
-    overflow: visible;
+    overflow: hidden;
 }
 
 .graph-area svg {
     width: 100%;
-    height: auto;
+    height: 100%;
     display: block;
+    touch-action: none;
 }
 
 .graph-point-details {
@@ -410,14 +400,18 @@ body {
     color: var(--muted, #718A83);
 }
 
-.graph-area circle {
-    cursor: pointer;
-    transition: r 0.15s ease;
+@media (max-width: 380px) {
+    .graph-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .graph-heading select {
+        max-width: 100%;
+        width: 100%;
+    }
 }
 
-.graph-area circle:active {
-    r: 7;
-}
 
 /* ANSWER DISTRIBUTION */
 
