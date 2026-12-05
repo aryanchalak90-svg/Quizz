@@ -219,7 +219,9 @@ async function finalizePreviousMonthMedals() {
             if (result.studentName) student.name = result.studentName;
         });
 
-        const winners = getRankedStudents(studentMap).filter(student => student.rank <= 3);
+        const winners = getRankedStudents(studentMap).filter(
+    student => student.rank <= 3 && student.uid === currentUser.uid
+);
 
         for (const winner of winners) {
             const medalType = winner.rank === 1
@@ -372,7 +374,11 @@ async function initializeLeaderboard() {
     }));
 
     // Finalize the previous month's medals after the month has ended.
+     try {
     await finalizePreviousMonthMedals();
+} catch (error) {
+    console.error("Medal generation error:", error);
+     }
 
     // Build interface
 
