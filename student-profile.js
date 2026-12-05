@@ -37,9 +37,11 @@ const view = params.get("view") || "student";
 const requestedStudentUid = params.get("studentUid");
 
 let allResults = [];
-let selectedRange = 7;
 let distributionDays = [];
 let selectedDistributionIndex = 0;
+let graphPoints = [];
+let selectedGraphIndex = 0;
+let graphPointerActive = false;
 
 const READY_THEMES = {
     green: ["#F0F8F5","#FFFFFF","#075B50","#EAF4F0","#18352F","#718A83","#16A58A","#DCEBE5"],
@@ -196,15 +198,15 @@ async function loadMedals(studentUid, coachingId) {
     container.innerHTML = "";
 
     const medalsQuery = query(
-    collection(db, "medals"),
-    where("studentUid", "==", studentUid),
-    where("coachingId", "==", coachingId)
-);
+        collection(db, "medals"),
+        where("studentUid", "==", studentUid),
+        where("coachingId", "==", coachingId)
+    );
 
     const snapshot = await getDocs(medalsQuery);
 
     const medals = snapshot.docs
-        .map(doc => doc.data())
+        .map(item => item.data())
         .filter(medal => medal.coachingId === coachingId)
         .sort((a, b) =>
             (b.year * 12 + b.month) - (a.year * 12 + a.month)
@@ -267,42 +269,6 @@ async function loadMedals(studentUid, coachingId) {
     });
 }
 
-// PERFORMANCE
-
-function displayPerformance(results) {
-    if (results.length === 0) {
-        $("averageScore").textContent = "0%";
-        $("bestScore").textContent = "0%";
-        $("correctAnswers").textContent = "0";
-        $("wrongAnswers").textContent = "0";
-        return;
-    }
-
-    let totalAccuracy = 0;
-    let bestAccuracy = 0;
-    let correct = 0;
-    let wrong = 0;
-
-    results.forEach(result => {
-        const accuracy = Number(result.accuracy) || 0;
-
-        totalAccuracy += accuracy;
-        bestAccuracy = Math.max(bestAccuracy, accuracy);
-
-        correct += Number(result.correctAnswers) || 0;
-        wrong += Number(result.wrongAnswers) || 0;
-    });
-
-    $("averageScore").textContent =
-        Math.round(totalAccuracy / results.length) + "%";
-
-    $("bestScore").textContent =
-        Math.round(bestAccuracy) + "%";
-
-    $("correctAnswers").textContent = correct.toLocaleString();
-    $("wrongAnswers").textContent = wrong.toLocaleString();
-}
-
 // DATE HELPERS
 
 function getDateKey(date) {
@@ -313,22 +279,83 @@ function getDateKey(date) {
     ).toDateString();
 }
 
-function getRangeDates() {
+function getMonthDates(includeFuture = true) {
     const now = new Date();
-    now.setHours(0, 0, 0, 0);
+    const year = now.getFullYear();
+    const month = now.getMonth();
 
-    const startDate = new Date(now);
-    startDate.setDate(now.getDate() - selectedRange + 1);
+    const totalDays = new Date(year, month + 1, 0).getDate();
+    const lastDay = includeFuture ? totalDays : now.getDate();
 
     const dates = [];
 
-    for (let i = 0; i < selectedRange; i++) {
-        const date = new Date(startDate);
-        date.setDate(startDate.getDate() + i);
-        dates.push(date);
+    for (let day = 1; day <= lastDay; day++) {
+        dates.push(new Date(year, month, day));
     }
 
     return dates;
+}
+
+function getResultDate(result) {
+    if (!result.createdAt?.toDate) return null;
+
+    const date = result.createdAt.toDate();
+    date.setHours(0, 0, 0, 0);
+
+    return date;
+}
+
+function getResultTotalQuestions(result) {
+    return (
+        Number(result.totalQuestions) ||
+        (
+            (Number(result.correctAnswers) || 0) +
+            (Number(result.wrongAnswers) || 0) +
+            (Number(result.unansweredAnswers) || 0)
+        )
+    );
+}
+
+// MONTHLY PERFORMANCE CARDS
+
+function displayPerformance(results) {
+    const now = new Date();
+
+    const monthlyResults = results.filter(result => {
+        const date = getResultDate(result);
+
+        return date &&
+            date.getFullYear() === now.getFullYear() &&
+            date.getMonth() === now.getMonth();
+    });
+
+    let score = 0;
+    let correct = 0;
+    let wrong = 0;
+    let totalQuestions = 0;
+
+    monthlyResults.forEach(result => {
+        score += Number(result.score) || 0;
+        correct += Number(result.correctAnswers) || 0;
+        wrong += Number(result.wrongAnswers) || 0;
+        totalQuestions += getResultTotalQuestions(result);
+    });
+
+    const accuracy = totalQuestions > 0
+        ? (correct / totalQuestions) * 100
+        : 0;
+
+    $("averageScore").textContent =
+        Math.round(score).toLocaleString();
+
+    $("bestScore").textContent =
+        accuracy.toFixed(1) + "%";
+
+    $("correctAnswers").textContent =
+        correct.toLocaleString();
+
+    $("wrongAnswers").textContent =
+        wrong.toLocaleString();
 }
 
 // DAILY ANALYTICS DATA
@@ -349,10 +376,8 @@ function buildDailyData(dates) {
     });
 
     allResults.forEach(result => {
-        if (!result.createdAt?.toDate) return;
-
-        const date = result.createdAt.toDate();
-        date.setHours(0, 0, 0, 0);
+        const date = getResultDate(result);
+        if (!date) return;
 
         const day = dailyData[getDateKey(date)];
         if (!day) return;
@@ -364,28 +389,67 @@ function buildDailyData(dates) {
         day.wrong += Number(result.wrongAnswers) || 0;
         day.skipped += Number(result.unansweredAnswers) || 0;
 
-        day.totalQuestions += Number(result.totalQuestions) || 0;
+        day.totalQuestions += getResultTotalQuestions(result);
     });
 
     return dailyData;
 }
 
+// GRAPH DATA
+
+function buildGraphPoints(metricKey) {
+    const dates = getMonthDates(true);
+    const dailyData = buildDailyData(dates);
+
+    const todayIndex = new Date().getDate() - 1;
+
+    let cumulativeScore = 0;
+    let cumulativeCorrect = 0;
+    let cumulativeQuestions = 0;
+
+    return dates.map((date, index) => {
+        const day = dailyData[getDateKey(date)];
+
+        const previousScore = cumulativeScore;
+        const previousAccuracy = cumulativeQuestions > 0
+            ? (cumulativeCorrect / cumulativeQuestions) * 100
+            : 0;
+
+        if (index <= todayIndex) {
+            cumulativeScore += day.scoreTotal;
+            cumulativeCorrect += day.correct;
+            cumulativeQuestions += day.totalQuestions;
+        }
+
+        const cumulativeAccuracy = cumulativeQuestions > 0
+            ? (cumulativeCorrect / cumulativeQuestions) * 100
+            : 0;
+
+        const dailyAccuracy = day.totalQuestions > 0
+            ? (day.correct / day.totalQuestions) * 100
+            : null;
+
+        return {
+            date,
+            score: cumulativeScore,
+            scoreChange: index <= todayIndex
+                ? cumulativeScore - previousScore
+                : 0,
+            accuracy: cumulativeAccuracy,
+            accuracyChange: cumulativeAccuracy - previousAccuracy,
+            dailyAccuracy,
+            count: day.quizCount,
+            correct: day.correct,
+            wrong: day.wrong,
+            skipped: day.skipped,
+            totalQuestions: day.totalQuestions
+        };
+    });
+}
+
 // GRAPH SWITCHING
 
 $("graphMetric").addEventListener("change", renderGraph);
-
-document.querySelectorAll(".range-button").forEach(button => {
-    button.addEventListener("click", () => {
-        selectedRange = Number(button.dataset.range);
-
-        document.querySelectorAll(".range-button")
-            .forEach(item => item.classList.remove("active"));
-
-        button.classList.add("active");
-
-        renderGraph();
-    });
-});
 
 function renderGraph() {
     const metricKey = $("graphMetric").value;
@@ -397,6 +461,15 @@ function renderGraph() {
 
     graph.innerHTML = "";
     details.textContent = "";
+
+    const period = $("graphPeriod");
+
+    if (period) {
+        period.textContent = new Date().toLocaleDateString("en-IN", {
+            month: "long",
+            year: "numeric"
+        });
+    }
 
     if (metricKey === "distribution") {
         graph.style.display = "none";
@@ -413,322 +486,408 @@ function renderGraph() {
     details.style.display = "block";
     distribution.style.display = "none";
 
-    const dates = getRangeDates();
-    const dailyData = buildDailyData(dates);
+    graphPoints = buildGraphPoints(metricKey);
 
-    const startDate = dates[0];
+    const todayIndex = new Date().getDate() - 1;
+    selectedGraphIndex = todayIndex;
 
-    let points = [];
-    let overallValue = 0;
-
-    // SCORE: CUMULATIVE SCORE INCLUDING PREVIOUS HISTORY
+    const currentPoint = graphPoints[todayIndex];
 
     if (metricKey === "score") {
-        let cumulativeScore = 0;
-
-        allResults.forEach(result => {
-            if (!result.createdAt?.toDate) return;
-
-            const date = result.createdAt.toDate();
-            date.setHours(0, 0, 0, 0);
-
-            if (date < startDate) {
-                cumulativeScore += Number(result.score) || 0;
-            }
-        });
-
-        points = dates.map(date => {
-            const day = dailyData[getDateKey(date)];
-            const previousScore = cumulativeScore;
-
-            cumulativeScore += day.scoreTotal;
-
-            return {
-                date,
-                value: cumulativeScore,
-                change: cumulativeScore - previousScore,
-                count: day.quizCount
-            };
-        });
-
-        overallValue = cumulativeScore;
+        valueEl.textContent =
+            Math.round(currentPoint.score).toLocaleString() + " points";
+    } else {
+        valueEl.textContent =
+            currentPoint.accuracy.toFixed(1) + "%";
     }
 
-    // ACCURACY: DAILY ACCURACY WITH CARRY FORWARD
-
-    else if (metricKey === "accuracy") {
-        let lastAccuracy = 0;
-
-        points = dates.map(date => {
-            const day = dailyData[getDateKey(date)];
-            const previousAccuracy = lastAccuracy;
-
-            if (day.totalQuestions > 0) {
-                lastAccuracy =
-                    (day.correct / day.totalQuestions) * 100;
-            }
-
-            return {
-                date,
-                value: lastAccuracy,
-                change: lastAccuracy - previousAccuracy,
-                count: day.quizCount
-            };
-        });
-
-        const totalCorrect = dates.reduce(
-            (sum, date) => sum + dailyData[getDateKey(date)].correct,
-            0
-        );
-
-        const totalQuestions = dates.reduce(
-            (sum, date) => sum + dailyData[getDateKey(date)].totalQuestions,
-            0
-        );
-
-        overallValue = totalQuestions
-            ? (totalCorrect / totalQuestions) * 100
-            : 0;
-    }
-
-    if (!points.some(point => point.count > 0)) {
-        graph.textContent = "No quiz data for this time range.";
-        valueEl.textContent = metricKey === "score" ? "0 points" : "0.0%";
-        details.textContent = "No quiz activity in this period.";
-        return;
-    }
-
-    const suffix = metricKey === "score" ? " points" : "%";
-
-    valueEl.textContent = overallValue.toFixed(1) + suffix;
-
-    drawGraph(points, metricKey, suffix);
+    drawGraph(metricKey);
 }
 
-// GRAPH DRAWING
+// GRAPH DETAILS
 
-function drawGraph(points, metricKey, suffix) {
-    const graph = $("graphArea");
+function showGraphDetails(index, metricKey) {
+    const point = graphPoints[index];
+    if (!point) return;
+
+    selectedGraphIndex = index;
+
+    const valueEl = $("graphValue");
     const details = $("graphPointDetails");
 
-    const width = 340;
-    const height = 220;
+    const dateText = point.date.toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+    });
 
-    const left = 42;
+    if (metricKey === "score") {
+        valueEl.textContent =
+            Math.round(point.score).toLocaleString() + " points";
+
+        const change = Math.round(point.scoreChange);
+        const sign = change > 0 ? "+" : "";
+
+        details.textContent =
+    `${dateText} · ${sign}${change} today · ${point.count} quizzes`;
+
+    } else {
+        valueEl.textContent =
+            point.accuracy.toFixed(1) + "%";
+
+        details.textContent =
+            `${dateText} · ${point.accuracy.toFixed(1)}% cumulative accuracy · ${
+                point.dailyAccuracy === null
+                    ? "No quizzes"
+                    : "Daily accuracy: " + point.dailyAccuracy.toFixed(1) + "%"
+            } · ${point.count} quizzes`;
+    }
+}
+
+// GRAPH DRAWING AND DRAGGING
+
+function drawGraph(metricKey) {
+    const graph = $("graphArea");
+
+    const width = 360;
+    const height = 250;
+
+    const left = 48;
     const right = 12;
-    const top = 15;
+    const top = 18;
     const bottom = 38;
 
     const chartWidth = width - left - right;
     const chartHeight = height - top - bottom;
 
     const isAccuracy = metricKey === "accuracy";
+    const todayIndex = new Date().getDate() - 1;
 
-    let maxValue;
+    const visiblePoints = graphPoints.slice(0, todayIndex + 1);
 
-    if (isAccuracy) {
-        maxValue = 100;
-    } else {
-        const highest = Math.max(...points.map(point => point.value), 0);
-        maxValue = Math.max(10, Math.ceil(highest / 10) * 10);
+    const highest = Math.max(
+        ...visiblePoints.map(point =>
+            isAccuracy ? point.accuracy : point.score
+        ),
+        0
+    );
+
+    function niceStep(value) {
+        const power = Math.pow(
+            10,
+            Math.floor(Math.log10(Math.max(value, 1)))
+        );
+
+        const fraction = value / power;
+
+        if (fraction <= 1) return power;
+        if (fraction <= 2) return 2 * power;
+        if (fraction <= 5) return 5 * power;
+
+        return 10 * power;
     }
 
-    const coordinates = points.map((point, index) => ({
-        x: left + index * (chartWidth / Math.max(points.length - 1, 1)),
-        y: top + chartHeight -
-            (point.value / maxValue) * chartHeight,
-        point,
-        index
-    }));
+    const step = isAccuracy
+        ? 25
+        : niceStep(Math.max(highest / 5, 1));
 
-    let lineHTML = "";
+    const maxValue = isAccuracy
+        ? 100
+        : Math.max(
+            step * 4,
+            Math.ceil((highest * 1.3) / step) * step
+        );
 
-    if (isAccuracy) {
-        const validPoints = coordinates.filter(p => p.point.count > 0);
+    const coordinates = visiblePoints.map((point, index) => {
+        const value = isAccuracy ? point.accuracy : point.score;
 
-        if (validPoints.length > 0) {
-            const first = validPoints[0];
-            const zeroY = top + chartHeight;
-
-            lineHTML += `
-                <line
-                    x1="${coordinates[0].x}"
-                    y1="${zeroY}"
-                    x2="${first.x}"
-                    y2="${zeroY}"
-                    stroke="#16A58A"
-                    stroke-width="3"
-                    stroke-linecap="round"
-                />
-
-                <line
-                    x1="${first.x}"
-                    y1="${zeroY}"
-                    x2="${first.x}"
-                    y2="${first.y}"
-                    stroke="#16A58A"
-                    stroke-width="3"
-                    stroke-linecap="round"
-                />
-            `;
-
-            for (let i = 0; i < validPoints.length - 1; i++) {
-                const a = validPoints[i];
-                const b = validPoints[i + 1];
-
-                lineHTML += `
-                    <line
-                        x1="${a.x}" y1="${a.y}"
-                        x2="${b.x}" y2="${b.y}"
-                        stroke="#16A58A"
-                        stroke-width="3"
-                        stroke-linecap="round"
-                    />
-                `;
-            }
-
-            const last = validPoints[validPoints.length - 1];
-            const today = coordinates[coordinates.length - 1];
-
-            if (last.x < today.x) {
-                lineHTML += `
-                    <line
-                        x1="${last.x}" y1="${last.y}"
-                        x2="${today.x}" y2="${last.y}"
-                        stroke="#16A58A"
-                        stroke-width="3"
-                        stroke-linecap="round"
-                    />
-                `;
-            }
-        }
-    } else {
-        for (let i = 0; i < coordinates.length - 1; i++) {
-            const a = coordinates[i];
-            const b = coordinates[i + 1];
-
-            lineHTML += `
-                <line
-                    x1="${a.x}" y1="${a.y}"
-                    x2="${b.x}" y2="${b.y}"
-                    stroke="#16A58A"
-                    stroke-width="3"
-                    stroke-linecap="round"
-                />
-            `;
-        }
-    }
+        return {
+            x: left + index * (chartWidth / Math.max(graphPoints.length - 1, 1)),
+            y: top + chartHeight - (value / maxValue) * chartHeight,
+            point,
+            index
+        };
+    });
 
     // GRID
 
     let gridHTML = "";
 
-    for (let i = 0; i <= 4; i++) {
-        const value = maxValue - (maxValue * i / 4);
-        const y = top + chartHeight * i / 4;
+    const divisions = maxValue / step;
+
+    for (let i = 0; i <= divisions; i++) {
+        const value = maxValue - i * step;
+        const y = top + chartHeight * i / divisions;
 
         gridHTML += `
             <line
-                x1="${left}" y1="${y}"
-                x2="${width - right}" y2="${y}"
+                x1="${left}"
+                y1="${y}"
+                x2="${width - right}"
+                y2="${y}"
                 stroke="var(--border)"
+                stroke-width="1"
                 stroke-dasharray="3 4"
             />
 
             <text
-                x="${left - 7}"
+                x="${left - 8}"
                 y="${y + 4}"
                 text-anchor="end"
                 font-size="10"
                 fill="var(--muted)">
-                ${isAccuracy ? Math.round(value) + "%" : Math.round(value)}
+                ${Math.round(value)}${isAccuracy ? "%" : ""}
             </text>
         `;
     }
 
+    // EXACT CURRENT VALUE HIGHLIGHT
+
+    const currentPoint = coordinates[todayIndex];
+
+    const currentValue = isAccuracy
+        ? currentPoint.point.accuracy
+        : currentPoint.point.score;
+
+    const currentY = currentPoint.y;
+
+    const currentLineHTML = `
+        <line
+            x1="${left}"
+            y1="${currentY}"
+            x2="${width - right}"
+            y2="${currentY}"
+            stroke="var(--accent)"
+            stroke-width="1.5"
+            stroke-dasharray="4 3"
+            opacity="0.8"
+        />
+
+        <text
+            x="${left - 7}"
+            y="${Math.max(top + 4, currentY - 7)}"
+            text-anchor="end"
+            font-size="10"
+            font-weight="700"
+            fill="var(--accent)">
+            ${isAccuracy ? currentValue.toFixed(0) + "%" : Math.round(currentValue)}
+        </text>
+    `;
+
+    // SMOOTH LINE
+
+    let linePath = "";
+
+    if (coordinates.length > 0) {
+        linePath = `M ${coordinates[0].x} ${coordinates[0].y}`;
+
+        for (let i = 0; i < coordinates.length - 1; i++) {
+            const a = coordinates[i];
+            const b = coordinates[i + 1];
+
+            const middleX = (a.x + b.x) / 2;
+
+            linePath += `
+                C ${middleX} ${a.y},
+                  ${middleX} ${b.y},
+                  ${b.x} ${b.y}
+            `;
+        }
+    }
+
+    const areaPath = coordinates.length > 0
+        ? `
+            ${linePath}
+            L ${coordinates[coordinates.length - 1].x} ${top + chartHeight}
+            L ${coordinates[0].x} ${top + chartHeight}
+            Z
+        `
+        : "";
+
+    const lineHTML = `
+        <defs>
+            <linearGradient id="monthlyGraphGradient" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.22"/>
+                <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.01"/>
+            </linearGradient>
+        </defs>
+
+        <path d="${areaPath}" fill="url(#monthlyGraphGradient)"/>
+
+        <path
+            d="${linePath}"
+            fill="none"
+            stroke="var(--accent)"
+            stroke-width="3"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+        />
+    `;
+
     // DATE LABELS
 
-    const xLabels = coordinates.map((p, i) => {
+    const totalDays = graphPoints.length;
+
+    const xLabels = graphPoints.map((point, index) => {
+        const day = point.date.getDate();
+
         if (
-            points.length > 7 &&
-            i % Math.ceil(points.length / 7) !== 0 &&
-            i !== points.length - 1
-        ) return "";
+            day !== 1 &&
+            day % 5 !== 0 &&
+            day !== totalDays
+        ) {
+            return "";
+        }
+
+        const x =
+            left + index * (chartWidth / Math.max(totalDays - 1, 1));
 
         return `
             <text
-                x="${p.x}"
+                x="${x}"
                 y="${height - 10}"
                 text-anchor="middle"
                 font-size="10"
                 fill="var(--muted)">
-                ${p.point.date.toLocaleDateString(
-                    "en-IN",
-                    { day: "numeric", month: "short" }
-                )}
+                ${day}
             </text>
         `;
     }).join("");
 
-    // POINTS
+    // ONLY ONE VISIBLE DOT
 
-    const circles = coordinates.map(p => `
-        <circle
-            cx="${p.x}"
-            cy="${p.y}"
-            r="5"
-            fill="#16A58A"
-            stroke="white"
-            stroke-width="2"
-            data-point="${p.index}"
+    const selected = coordinates[selectedGraphIndex];
+
+    const selectedHTML = `
+        <line
+            x1="${selected.x}"
+            y1="${top}"
+            x2="${selected.x}"
+            y2="${top + chartHeight}"
+            stroke="var(--accent)"
+            stroke-width="1"
+            stroke-dasharray="3 4"
+            opacity="0.6"
+            id="selectedGraphLine"
         />
-    `).join("");
+
+        <circle
+            cx="${selected.x}"
+            cy="${selected.y}"
+            r="6"
+            fill="var(--primary)"
+            stroke="var(--surface)"
+            stroke-width="2.5"
+            id="selectedGraphDot"
+        />
+    `;
 
     graph.innerHTML = `
-        <svg viewBox="0 0 ${width} ${height}" width="100%">
+        <svg
+            id="monthlyGraphSvg"
+            viewBox="0 0 ${width} ${height}"
+            width="100%"
+            height="100%"
+            role="img"
+            aria-label="Monthly ${isAccuracy ? "accuracy" : "score"} graph">
 
             ${gridHTML}
+            ${currentLineHTML}
             ${lineHTML}
-            ${circles}
+            ${selectedHTML}
             ${xLabels}
 
         </svg>
     `;
 
-    function showSelectedPoint(point) {
-        $("graphValue").textContent = point.value.toFixed(1) + suffix;
+    const svg = $("monthlyGraphSvg");
 
-        const change = point.change || 0;
-        const sign = change > 0 ? "+" : "";
+    svg.style.touchAction = "none";
+    svg.style.cursor = "grab";
 
-        details.textContent =
-            `${point.date.toLocaleDateString("en-IN")} · ${sign}${change.toFixed(1)}${suffix} vs previous day · ${point.count} quiz${point.count === 1 ? "" : "zes"}`;
+    showGraphDetails(selectedGraphIndex, metricKey);
+
+    // SELECT A DAY BY TOUCH OR DRAG
+
+    function selectNearestDay(event) {
+    const point = svg.createSVGPoint();
+    point.x = event.clientX;
+    point.y = event.clientY;
+
+    const svgPoint = point.matrixTransform(
+        svg.getScreenCTM().inverse()
+    );
+
+    const relativeX = Math.max(
+        0,
+        Math.min(chartWidth, svgPoint.x - left)
+    );
+
+    const nearestIndex = Math.round(
+        relativeX / (
+            chartWidth / Math.max(graphPoints.length - 1, 1)
+        )
+    );
+
+    const safeIndex = Math.max(
+        0,
+        Math.min(todayIndex, nearestIndex)
+    );
+
+    if (safeIndex !== selectedGraphIndex) {
+        selectedGraphIndex = safeIndex;
+
+        const selected = coordinates[safeIndex];
+
+        $("selectedGraphLine").setAttribute("x1", selected.x);
+        $("selectedGraphLine").setAttribute("x2", selected.x);
+
+        $("selectedGraphDot").setAttribute("cx", selected.x);
+        $("selectedGraphDot").setAttribute("cy", selected.y);
+
+        showGraphDetails(safeIndex, metricKey);
+    }
     }
 
-    // DEFAULT: TODAY
+    svg.addEventListener("pointerdown", event => {
+        graphPointerActive = true;
+        svg.style.cursor = "grabbing";
 
-    if (coordinates.length > 0) {
-        showSelectedPoint(coordinates[coordinates.length - 1].point);
-    }
+        event.preventDefault();
 
-    // CLICK POINT
+        try {
+            svg.setPointerCapture(event.pointerId);
+        } catch (error) {}
 
-    graph.querySelectorAll("[data-point]").forEach(circle => {
-        circle.addEventListener("click", () => {
-            const index = Number(circle.dataset.point);
-            showSelectedPoint(coordinates[index].point);
-        });
+        selectNearestDay(event);
     });
+
+    svg.addEventListener("pointermove", event => {
+        if (!graphPointerActive) return;
+
+        selectNearestDay(event);
+    });
+
+    function stopGraphDragging() {
+        graphPointerActive = false;
+
+        const currentSvg = $("monthlyGraphSvg");
+
+        if (currentSvg) {
+            currentSvg.style.cursor = "grab";
+        }
+    }
+
+    svg.addEventListener("pointerup", stopGraphDragging);
+    svg.addEventListener("pointercancel", stopGraphDragging);
+    svg.addEventListener("lostpointercapture", stopGraphDragging);
 }
 
 // ANSWER DISTRIBUTION
 
 function renderDistribution() {
-    const dates = getRangeDates();
-    const dailyData = buildDailyData(dates);
-
-    distributionDays = dates;
-    selectedDistributionIndex = dates.length - 1;
+    distributionDays = getMonthDates(false);
+    selectedDistributionIndex = distributionDays.length - 1;
 
     drawDistribution();
 }
@@ -787,7 +946,9 @@ function drawDistribution() {
         }).join("")
         : `
             <circle
-                cx="100" cy="100" r="70"
+                cx="100"
+                cy="100"
+                r="70"
                 fill="none"
                 stroke="var(--border)"
                 stroke-width="28"
@@ -797,16 +958,20 @@ function drawDistribution() {
     donut.innerHTML = `
         <svg viewBox="0 0 200 200">
             ${segments}
+
             <text
-                x="100" y="96"
+                x="100"
+                y="96"
                 text-anchor="middle"
                 font-size="25"
                 font-weight="700"
                 fill="var(--text)">
                 ${total}
             </text>
+
             <text
-                x="100" y="117"
+                x="100"
+                y="117"
                 text-anchor="middle"
                 font-size="11"
                 fill="var(--muted)">
@@ -891,8 +1056,6 @@ onAuthStateChanged(auth, async user => {
 
             coachingId = user.uid;
 
-            // Verify membership
-
             const membershipQuery = query(
                 collection(db, "memberships"),
                 where("studentUid", "==", requestedStudentUid),
@@ -963,16 +1126,15 @@ onAuthStateChanged(auth, async user => {
         // FETCH RESULTS FOR THIS STUDENT
 
         const resultsQuery = query(
-    collection(db, "results"),
-    where("studentUid", "==", targetUid),
-    where("coachingId", "==", coachingId)
-);
+            collection(db, "results"),
+            where("studentUid", "==", targetUid),
+            where("coachingId", "==", coachingId)
+        );
 
         const resultsSnap = await getDocs(resultsQuery);
 
         allResults = resultsSnap.docs
             .map(item => item.data())
-            
             .sort((a, b) => {
                 const dateA = a.createdAt?.toMillis?.() || 0;
                 const dateB = b.createdAt?.toMillis?.() || 0;
@@ -988,5 +1150,6 @@ onAuthStateChanged(auth, async user => {
         console.error("Student profile error:", error);
         showError(error.message || "Could not load student profile.");
     }
-  window.hideQuizzLoader();
+
+    window.hideQuizzLoader();
 });
