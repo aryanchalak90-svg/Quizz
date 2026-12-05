@@ -440,7 +440,10 @@ document.querySelectorAll(".nav-item").forEach(button => {
  // ==============================
 
 let analyticsResults = [];
-let analyticsDays = 7;
+let analyticsStudentCount = 0;
+let graphPoints = [];
+let selectedGraphIndex = 0;
+let graphPointerActive = false;
 
 const analyticsMetrics = {
     score: {
@@ -458,29 +461,189 @@ const analyticsMetrics = {
         type: "distribution"
     }
 };
+function getAnalyticsDateKey(date) {
+    return new Date(
+        date.getFullYear(),
+        date.getMonth(),
+        date.getDate()
+    ).toDateString();
+}
+
+function getAnalyticsMonthDates() {
+    const now = new Date();
+    const totalDays = new Date(
+        now.getFullYear(),
+        now.getMonth() + 1,
+        0
+    ).getDate();
+
+    const dates = [];
+
+    for (let day = 1; day <= totalDays; day++) {
+        dates.push(new Date(
+            now.getFullYear(),
+            now.getMonth(),
+            day
+        ));
+    }
+
+    return dates;
+}
+
+function getAnalyticsResultDate(result) {
+    if (!result.createdAt?.toDate) return null;
+
+    const date = result.createdAt.toDate();
+    date.setHours(0, 0, 0, 0);
+
+    return date;
+}
+
+function getAnalyticsTotalQuestions(result) {
+    return Number(result.totalQuestions) ||
+        (Number(result.correctAnswers || 0) +
+         Number(result.wrongAnswers || 0) +
+         Number(result.unansweredAnswers || 0));
+}
 
 async function loadCoachingAnalytics() {
-    const chart = getElement("analyticsChart");
-    if (!chart) return;
-
-    chart.textContent = "Loading analytics...";
-
     try {
+        const membershipsQuery = query(
+            collection(db, "memberships"),
+            where("coachingId", "==", currentUser.uid),
+            where("status", "==", "active")
+        );
+
         const resultsQuery = query(
             collection(db, "results"),
             where("coachingId", "==", currentUser.uid)
         );
 
-        const snapshot = await getDocs(resultsQuery);
-        analyticsResults = snapshot.docs.map(item => item.data());
+        const [membershipSnapshot, resultsSnapshot] =
+            await Promise.all([
+                getDocs(membershipsQuery),
+                getDocs(resultsQuery)
+            ]);
+
+        const studentIds = new Set();
+
+        membershipSnapshot.forEach(docSnap => {
+            const data = docSnap.data();
+            if (data.studentUid) {
+                studentIds.add(data.studentUid);
+            }
+        });
+
+        analyticsStudentCount = studentIds.size;
+
+        analyticsResults = [];
+
+        resultsSnapshot.forEach(docSnap => {
+            const data = docSnap.data();
+
+            if (studentIds.has(data.studentUid)) {
+                analyticsResults.push(data);
+            }
+        });
 
         renderCoachingAnalytics();
+
     } catch (error) {
-        console.error("Analytics loading failed:", error);
-        chart.textContent = "Could not load analytics.";
+        console.error("Coaching analytics error:", error);
+        getElement("analyticsChart").textContent =
+            "Unable to load analytics.";
     }
 }
+function buildCoachingGraphPoints() {
+    const dates = getAnalyticsMonthDates();
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
 
+    const studentStats = new Map();
+
+    analyticsResults.forEach(result => {
+        const studentId = result.studentUid;
+        const date = getAnalyticsResultDate(result);
+
+        if (!studentId || !date) return;
+
+        const dateKey = getAnalyticsDateKey(date);
+
+        if (!studentStats.has(studentId)) {
+            studentStats.set(studentId, new Map());
+        }
+
+        const dailyStats = studentStats.get(studentId);
+
+        if (!dailyStats.has(dateKey)) {
+            dailyStats.set(dateKey, {
+                score: 0,
+                correct: 0,
+                questions: 0
+            });
+        }
+
+        const stats = dailyStats.get(dateKey);
+
+        stats.score += Number(result.score) || 0;
+        stats.correct += Number(result.correctAnswers) || 0;
+        stats.questions += getAnalyticsTotalQuestions(result);
+    });
+
+    const points = [];
+    let cumulativeScore = 0;
+    let cumulativeCorrect = 0;
+    let cumulativeQuestions = 0;
+
+    dates.forEach(date => {
+        const dateKey = getAnalyticsDateKey(date);
+
+        let totalStudentScore = 0;
+        let totalStudentAccuracy = 0;
+
+        studentStats.forEach(dailyStats => {
+            let studentScore = 0;
+            let studentCorrect = 0;
+            let studentQuestions = 0;
+
+            dailyStats.forEach((stats, key) => {
+                const resultDate = new Date(key);
+
+                if (resultDate >= dates[0] && resultDate <= date) {
+                    studentScore += stats.score;
+                    studentCorrect += stats.correct;
+                    studentQuestions += stats.questions;
+                }
+            });
+
+            totalStudentScore += studentScore;
+
+            totalStudentAccuracy += studentQuestions > 0
+                ? (studentCorrect / studentQuestions) * 100
+                : 0;
+        });
+
+        const count = analyticsStudentCount;
+
+        cumulativeScore = count > 0
+            ? totalStudentScore / count
+            : 0;
+
+        cumulativeCorrect = totalStudentAccuracy;
+
+        cumulativeQuestions = count > 0
+            ? totalStudentAccuracy / count
+            : 0;
+
+        points.push({
+            date,
+            score: cumulativeScore,
+            accuracy: cumulativeQuestions
+        });
+    });
+
+    return points;
+}
 function renderCoachingAnalytics() {
     const metricKey = getElement("analyticsMetric")?.value || "score";
     const metric = analyticsMetrics[metricKey];
@@ -488,177 +651,94 @@ function renderCoachingAnalytics() {
     const chart = getElement("analyticsChart");
     const valueEl = getElement("analyticsValue");
     const details = getElement("analyticsPointDetails");
-    
     const distribution = getElement("analyticsDistribution");
+    const period = getElement("graphPeriod");
 
     if (!metric) return;
 
-    // ANSWER DISTRIBUTION
     if (metricKey === "distribution") {
         chart.style.display = "none";
         valueEl.style.display = "none";
         details.style.display = "none";
         distribution.style.display = "block";
 
+        period.textContent = "Answer Distribution";
         renderAnswerDistribution();
         return;
     }
 
-    // LINE GRAPHS
     chart.style.display = "block";
     valueEl.style.display = "block";
     details.style.display = "block";
     distribution.style.display = "none";
 
     const now = new Date();
-    const startDate = new Date(now);
-    startDate.setDate(now.getDate() - analyticsDays + 1);
-    startDate.setHours(0, 0, 0, 0);
 
-    const dailyData = {};
-
-    for (let i = 0; i < analyticsDays; i++) {
-        const date = new Date(startDate);
-        date.setDate(startDate.getDate() + i);
-
-        dailyData[date.toDateString()] = {
-            date,
-            scoreTotal: 0,
-            quizCount: 0,
-            correct: 0,
-            totalQuestions: 0
-        };
-    }
-
-    analyticsResults.forEach(result => {
-        if (!result.createdAt) return;
-
-        const date = result.createdAt.toDate();
-        date.setHours(0, 0, 0, 0);
-
-        const day = dailyData[date.toDateString()];
-        if (!day) return;
-
-        day.scoreTotal += Number(result.score) || 0;
-        day.quizCount++;
-
-        day.correct += Number(result.correctAnswers) || 0;
-        day.totalQuestions += Number(result.totalQuestions) || 0;
+    period.textContent = now.toLocaleDateString("en-IN", {
+        month: "long",
+        year: "numeric"
     });
 
-// DAILY VALUES
-let overallAverage = 0;
-let points = [];
+    graphPoints = buildCoachingGraphPoints();
 
-if (metricKey === "score") {
+    const todayIndex = now.getDate() - 1;
+    selectedGraphIndex = todayIndex;
 
-    // Calculate points earned before the selected graph period
-    let cumulativeScore = 0;
+    const selectedPoint = graphPoints[todayIndex];
 
-    analyticsResults.forEach(result => {
-        if (!result.createdAt) return;
+    if (!selectedPoint) return;
 
-        const date = result.createdAt.toDate();
-        date.setHours(0, 0, 0, 0);
+    const value = selectedPoint[metricKey];
 
-        if (date < startDate) {
-            cumulativeScore += Number(result.score) || 0;
-        }
-    });
+    valueEl.textContent = value.toFixed(1) + metric.suffix;
 
-    // Every day gets a point + daily change
-points = Object.values(dailyData).map(day => {
-
-    const previousScore = cumulativeScore;
-    cumulativeScore += day.scoreTotal;
-
-    return {
-        date: day.date,
-        value: cumulativeScore,
-        change: cumulativeScore - previousScore
-    };
-});
-
-    // Total cumulative score
-    overallAverage = cumulativeScore;
-
-} else {
-
-    // Accuracy — every day gets a point + daily change
-let lastAccuracy = 0;
-
-points = Object.values(dailyData).map(day => {
-
-    const previousAccuracy = lastAccuracy;
-
-    if (day.totalQuestions > 0) {
-        lastAccuracy = (day.correct / day.totalQuestions) * 100;
-    }
-
-    return {
-        date: day.date,
-        value: lastAccuracy,
-        change: lastAccuracy - previousAccuracy
-    };
-});
-
-    // Overall average accuracy
-    const totalCorrect = Object.values(dailyData)
-        .reduce((sum, day) => sum + day.correct, 0);
-
-    const totalQuestions = Object.values(dailyData)
-        .reduce((sum, day) => sum + day.totalQuestions, 0);
-
-    overallAverage = totalQuestions
-        ? (totalCorrect / totalQuestions) * 100
-        : 0;
+    drawAnalyticsChart(
+        graphPoints.map((point, index) => ({
+            date: point.date,
+            value: index <= todayIndex ? point[metricKey] : null,
+            change: index === 0
+                ? point[metricKey]
+                : point[metricKey] - graphPoints[index - 1][metricKey]
+        })),
+        metric
+    );
 }
 
-valueEl.textContent =
-    overallAverage.toFixed(1) + metric.suffix;
-
-    drawAnalyticsChart(points, metric);
-}
-
-
-
-  function drawAnalyticsChart(points, metric) {
+function drawAnalyticsChart(points, metric) {
     const chart = getElement("analyticsChart");
-const valueEl = getElement("analyticsValue");
-const details = getElement("analyticsPointDetails");
+    const valueEl = getElement("analyticsValue");
+    const details = getElement("analyticsPointDetails");
 
     if (!chart || !details) return;
 
-    const width = 340;
-    const height = 220;
-    const left = 42;
+    const width = 360;
+    const height = 250;
+    const left = 48;
     const right = 12;
-    const top = 15;
+    const top = 18;
     const bottom = 38;
 
     const chartWidth = width - left - right;
     const chartHeight = height - top - bottom;
 
-    const activePoints = points.filter(p => p.value !== null);
+    const todayIndex = new Date().getDate() - 1;
+    const visiblePoints = points.slice(0, todayIndex + 1);
 
-    let maxValue = 10;
+    if (!visiblePoints.length) return;
 
-if (metric.field === "accuracy") {
-    maxValue = 100;
-} else {
     const highest = Math.max(
-        ...points.map(p => p.value ?? 0),
+        ...visiblePoints.map(p => p.value || 0),
         0
     );
 
-    maxValue = Math.max(
-        10,
-        Math.ceil(highest / 10) * 10
-    );
-}
+    const maxValue = metric.field === "accuracy"
+        ? 100
+        : Math.max(10, Math.ceil(highest / 10) * 10);
 
     const coordinates = points.map((point, index) => ({
-        x: left + index * (chartWidth / Math.max(points.length - 1, 1)),
+        x: left + index * (
+            chartWidth / Math.max(points.length - 1, 1)
+        ),
         y: point.value === null
             ? null
             : top + chartHeight -
@@ -667,128 +747,45 @@ if (metric.field === "accuracy") {
         index
     }));
 
-    // CONNECT GRAPH POINTS
-let lineHTML = "";
+    const visible = coordinates.slice(0, todayIndex + 1);
 
-if (metric.field === "accuracy") {
+    // Smooth curve
+    let path = "";
 
-    const validPoints = coordinates.filter(p => p.y !== null);
+    visible.forEach((p, i) => {
+        if (i === 0) {
+            path += `M ${p.x} ${p.y}`;
+        } else {
+            const previous = visible[i - 1];
+            const middleX = (previous.x + p.x) / 2;
 
-    // Start baseline at 0% until first quiz
-if (validPoints.length > 0) {
-    const first = validPoints[0];
-    const zeroY = top + chartHeight;
-
-    // Horizontal 0% baseline
-    lineHTML += `
-        <line
-            x1="${coordinates[0].x}"
-            y1="${zeroY}"
-            x2="${first.x}"
-            y2="${zeroY}"
-            stroke="#16A58A"
-            stroke-width="3"
-            stroke-linecap="round"
-        />
-    `;
-
-    // Connect baseline to first actual accuracy point
-    lineHTML += `
-        <line
-            x1="${first.x}"
-            y1="${zeroY}"
-            x2="${first.x}"
-            y2="${first.y}"
-            stroke="#16A58A"
-            stroke-width="3"
-            stroke-linecap="round"
-        />
-    `;
-}
-
-    // Connect actual accuracy points
-    for (let i = 0; i < validPoints.length - 1; i++) {
-        const a = validPoints[i];
-        const b = validPoints[i + 1];
-
-        lineHTML += `
-            <line
-                x1="${a.x}"
-                y1="${a.y}"
-                x2="${b.x}"
-                y2="${b.y}"
-                stroke="#16A58A"
-                stroke-width="3"
-                stroke-linecap="round"
-            />
-        `;
-    }
-
-    // Extend last accuracy value to today
-    if (validPoints.length > 0) {
-        const last = validPoints[validPoints.length - 1];
-        const today = coordinates[coordinates.length - 1];
-
-        if (last.x < today.x) {
-            lineHTML += `
-                <line
-                    x1="${last.x}"
-                    y1="${last.y}"
-                    x2="${today.x}"
-                    y2="${last.y}"
-                    stroke="#16A58A"
-                    stroke-width="3"
-                    stroke-linecap="round"
-                />
-            `;
+            path += ` C ${middleX} ${previous.y},
+                ${middleX} ${p.y}, ${p.x} ${p.y}`;
         }
-    }
+    });
 
-} else {
+    const first = visible[0];
+    const last = visible[visible.length - 1];
+    const baseY = top + chartHeight;
 
-    // Score graph — unchanged
-    for (let i = 0; i < coordinates.length - 1; i++) {
-        const a = coordinates[i];
-        const b = coordinates[i + 1];
+    const areaPath = path +
+        ` L ${last.x} ${baseY} L ${first.x} ${baseY} Z`;
 
-        if (a.y === null || b.y === null) continue;
-
-        lineHTML += `
-            <line
-                x1="${a.x}"
-                y1="${a.y}"
-                x2="${b.x}"
-                y2="${b.y}"
-                stroke="#16A58A"
-                stroke-width="3"
-                stroke-linecap="round"
-            />
-        `;
-    }
-}
-
-    // GRID AND Y LABELS
+    // Grid
     let gridHTML = "";
 
     for (let i = 0; i <= 4; i++) {
         const value = maxValue - (maxValue * i / 4);
-        const y = top + (chartHeight * i / 4);
+        const y = top + chartHeight * i / 4;
 
         gridHTML += `
-            <line
-                x1="${left}"
-                y1="${y}"
-                x2="${width - right}"
-                y2="${y}"
+            <line x1="${left}" y1="${y}"
+                x2="${width - right}" y2="${y}"
                 stroke="var(--border)"
-                stroke-dasharray="3 4"
-            />
+                stroke-dasharray="3 4"/>
 
-            <text
-                x="${left - 7}"
-                y="${y + 4}"
-                text-anchor="end"
-                font-size="10"
+            <text x="${left - 8}" y="${y + 4}"
+                text-anchor="end" font-size="10"
                 fill="var(--muted)">
                 ${metric.field === "accuracy"
                     ? Math.round(value) + "%"
@@ -797,96 +794,130 @@ if (validPoints.length > 0) {
         `;
     }
 
-    // X LABELS
-    const xLabels = coordinates.map((p, i) => {
+    // Date labels
+    const labels = coordinates.map((p, i) => {
+        const day = i + 1;
+
         if (
-            points.length > 7 &&
-            i % Math.ceil(points.length / 7) !== 0 &&
-            i !== points.length - 1
+            day !== 1 &&
+            day % 5 !== 0 &&
+            day !== todayIndex + 1
         ) return "";
 
         return `
-            <text
-                x="${p.x}"
-                y="${height - 10}"
-                text-anchor="middle"
-                font-size="10"
+            <text x="${p.x}" y="${height - 10}"
+                text-anchor="middle" font-size="10"
                 fill="var(--muted)">
-                ${p.point.date.toLocaleDateString(
-                    "en-IN",
-                    { day: "numeric", month: "short" }
-                )}
+                ${day}
             </text>
         `;
     }).join("");
 
-    // POINTS
-    const circles = coordinates
-        .filter(p => p.y !== null)
-        .map(p => `
-            <circle
-                cx="${p.x}"
-                cy="${p.y}"
-                r="5"
-                fill="#16A58A"
-                stroke="white"
-                stroke-width="2"
-                data-point="${p.index}"
-            />
-        `).join("");
+    const selected = visible[todayIndex] || last;
 
     chart.innerHTML = `
-        <svg
-            viewBox="0 0 ${width} ${height}"
-            width="100%"
-            style="display:block;height:auto;">
+        <svg viewBox="0 0 ${width} ${height}"
+            style="display:block;width:100%;height:250px;">
+
+            <defs>
+                <linearGradient id="coachingGraphGradient"
+                    x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#16A58A"
+                        stop-opacity=".25"/>
+                    <stop offset="100%" stop-color="#16A58A"
+                        stop-opacity="0"/>
+                </linearGradient>
+            </defs>
 
             ${gridHTML}
-            ${lineHTML}
-            ${circles}
-            ${xLabels}
 
-            ${activePoints.length === 0 ? `
-                <text
-                    x="${width / 2}"
-                    y="${height / 2}"
-                    text-anchor="middle"
-                    font-size="13"
-                    fill="var(--muted)">
-                    No quizzes during this period
-                </text>
-            ` : ""}
+            <path d="${areaPath}"
+                fill="url(#coachingGraphGradient)"/>
+
+            <path d="${path}" fill="none"
+                stroke="#16A58A" stroke-width="3"
+                stroke-linecap="round"
+                stroke-linejoin="round"/>
+
+            <line id="coachingGraphGuide"
+                x1="${selected.x}" y1="${top}"
+                x2="${selected.x}" y2="${baseY}"
+                stroke="#16A58A"
+                stroke-dasharray="4 4"/>
+
+            <circle id="coachingGraphDot"
+                cx="${selected.x}" cy="${selected.y}"
+                r="6" fill="#16A58A"
+                stroke="white" stroke-width="3"/>
+
+            ${labels}
         </svg>
     `;
 
-    function showSelectedPoint(point) {
-    valueEl.textContent = point.value.toFixed(1) + metric.suffix;
+    const svg = chart.querySelector("svg");
+    const dot = svg.querySelector("#coachingGraphDot");
+    const guide = svg.querySelector("#coachingGraphGuide");
 
-    const change = point.change || 0;
-    const sign = change > 0 ? "+" : "";
+    function selectDay(index) {
+        index = Math.max(0, Math.min(index, todayIndex));
 
-    details.textContent =
-        `${sign}${change.toFixed(1)}${metric.suffix} vs previous day`;
-}
+        const point = coordinates[index];
+        if (!point || point.y === null) return;
 
-// Default selection: today's point
-if (coordinates.length > 0) {
-    showSelectedPoint(coordinates[coordinates.length - 1].point);
-} else {
-    details.textContent = "No data available.";
-}
+        selectedGraphIndex = index;
 
-// Tap a point to update the big number and comparison
-chart.querySelectorAll("[data-point]").forEach(circle => {
-    circle.addEventListener("click", () => {
-        const point = coordinates[
-            Number(circle.dataset.point)
-        ].point;
+        dot.setAttribute("cx", point.x);
+        dot.setAttribute("cy", point.y);
 
-        showSelectedPoint(point);
-    });
-});
+        guide.setAttribute("x1", point.x);
+        guide.setAttribute("x2", point.x);
+
+        valueEl.textContent =
+            point.point.value.toFixed(1) + metric.suffix;
+
+        details.textContent =
+            point.point.date.toLocaleDateString("en-IN", {
+                weekday: "short",
+                day: "numeric",
+                month: "short"
+            });
     }
+
+    function selectNearestDay(event) {
+        const rect = svg.getBoundingClientRect();
+        const scaleX = width / rect.width;
+        const x = (event.clientX - rect.left) * scaleX;
+
+        const index = Math.round(
+            (x - left) / (chartWidth / Math.max(points.length - 1, 1))
+        );
+
+        selectDay(index);
+    }
+
+    svg.addEventListener("pointerdown", event => {
+        graphPointerActive = true;
+        svg.setPointerCapture(event.pointerId);
+        selectNearestDay(event);
+    });
+
+    svg.addEventListener("pointermove", event => {
+        if (graphPointerActive) {
+            selectNearestDay(event);
+        }
+    });
+
+    svg.addEventListener("pointerup", () => {
+        graphPointerActive = false;
+    });
+
+    svg.addEventListener("pointercancel", () => {
+        graphPointerActive = false;
+    });
+
+    selectDay(todayIndex);
+}
+    
 // ANSWER DISTRIBUTION DONUT
 function renderAnswerDistribution() {
     const container = getElement("analyticsDistribution");
@@ -897,14 +928,10 @@ function renderAnswerDistribution() {
     if (!container || !donut || !legend || !dateLabel) return;
 
     const now = new Date();
-    const days = [];
+now.setHours(0, 0, 0, 0);
 
-    for (let i = analyticsDays - 1; i >= 0; i--) {
-        const date = new Date(now);
-        date.setDate(now.getDate() - i);
-        date.setHours(0, 0, 0, 0);
-        days.push(date);
-    }
+const days = getAnalyticsMonthDates()
+    .filter(date => date <= now);
 
     const dailyCounts = {};
 
@@ -1081,20 +1108,7 @@ getElement("analyticsMetric")?.addEventListener(
     renderCoachingAnalytics
 );
 
-getElement("analyticsRange")?.addEventListener("click", event => {
-    const button = event.target.closest("button[data-days]");
-    if (!button) return;
 
-    analyticsDays = Number(button.dataset.days);
-
-    getElement("analyticsRange")
-        .querySelectorAll("button")
-        .forEach(item => item.classList.remove("active"));
-
-    button.classList.add("active");
-
-    renderCoachingAnalytics();
-});
 
 // coaching logo
 const logoInput = document.getElementById("coachingLogoInput");
