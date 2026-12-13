@@ -258,9 +258,30 @@ async function loadSubjectPerformance(coachingId, studentUid) {
             const subject = subjectDoc.data();
             const subjectId = subjectDoc.id;
 
-            const subjectResults = results.filter(
-                result => result.subjectId === subjectId
-            );
+            const now = new Date();
+
+const monthStart = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    1
+);
+
+const nextMonthStart = new Date(
+    now.getFullYear(),
+    now.getMonth() + 1,
+    1
+);
+
+const subjectResults = results.filter(result => {
+    const resultDate = result.createdAt?.toDate?.();
+
+    return (
+        result.subjectId === subjectId &&
+        resultDate &&
+        resultDate >= monthStart &&
+        resultDate < nextMonthStart
+    );
+});
 
             let totalScore = 0;
             let totalCorrect = 0;
