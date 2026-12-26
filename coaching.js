@@ -422,6 +422,11 @@ document.querySelectorAll(".nav-item").forEach(button => {
             window.location.href = "C-profile.html";
             return;
         }
+        if (page === "resources") {
+            window.location.href = "C-resources.html";
+            return;
+        }
+
 
         if (page === "customization") {
     window.location.href = "customizationF.html";
