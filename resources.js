@@ -362,9 +362,12 @@ async function loadResources() {
             item => item.type === "folder"
         );
 
-        const pdfs = resources.filter(
-            item => item.type === "link"
-        );
+        const pdfs = resources
+    .filter(item => item.type === "link")
+    .sort((a, b) =>
+        (a.createdAt?.seconds || 0) -
+        (b.createdAt?.seconds || 0)
+    );
 
         const items = [...folders, ...pdfs];
 
