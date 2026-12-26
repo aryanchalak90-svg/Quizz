@@ -185,7 +185,22 @@ async function loadResources() {
     empty.style.display =
         snapshot.empty ? "block" : "none";
 
-    snapshot.forEach(item => {
+    const items = snapshot.docs.sort((a, b) => {
+
+    const aData = a.data();
+    const bData = b.data();
+
+    // Folders first
+    if (aData.type !== bData.type) {
+        return aData.type === "folder" ? -1 : 1;
+    }
+
+    // Oldest first
+    return (aData.createdAt?.toMillis() || 0) -
+           (bData.createdAt?.toMillis() || 0);
+});
+
+items.forEach(item => {
 
         const data = item.data();
 
