@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0">
+
+  <meta name="theme-color" content="#075B50">
+
+  <title>Quizz | Coaching</title>
+
+  <link rel="stylesheet" href="loading.css">
+  <script src="loading.js"></script>
+
+  <link rel="stylesheet" href="C-quizz.css">
+  <link rel="stylesheet" href="loading.css">
+  <script type="module" src="C-quizz.js"></script>
+  <script type="module" src="loading.js"></script>
+</head>
+
+<body class="quizz-loading">
+
+<div id="quizz-loader">
+  <div class="quizz-loader-content">
+    <img src="quizz~2.jpg" class="quizz-loader-logo">
+    <div class="quizz-loader-spinner"></div>
+  </div>
+</div>
+
+<header class="coaching-header">
+
+  <div class="app-brand">
+    <div class="app-logo">Q</div>
+    <span>QUIZZ</span>
+  </div>
+
+  <div class="header-actions">
+
+    <button class="icon-button"
+      id="updatesButton" aria-label="Notifications">
+      <svg viewBox="0 0 24 24">
+        <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+        <path d="M10 21h4"/>
+      </svg>
+    </button>
+
+    <button class="icon-button"
+      id="settingsButton" aria-label="Settings">
+      <svg viewBox="0 0 24 24">
+        <path d="m19.4 15 1.4 1.1-1.5 2.6-1.7-.6a8 8 0 0 1-1.7 1l-.3 1.8h-3l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.6-1.5-2.6 1.4-1.1a8 8 0 0 1 0-2l-1.4-1.1 1.5-2.6 1.7.6a8 8 0 0 1 1.7-1l.3-1.8h3l.3 1.8a8 8 0 0 1 1.7 1l1.7-.6 1.5 2.6-1.4 1.1a8 8 0 0 1 0 2Z"/>
+      </svg>
+    </button>
+
+  </div>
+</header>
+
+
+<main class="container">
+
+<!-- HOME -->
+
+<section id="homeScreen" class="screen">
+
+  <div class="welcome-section">
+    <p class="eyebrow">COACHING MANAGEMENT</p>
+    <h1>Quizz</h1>
+  </div>
+
+  <div class="feature-grid">
+
+    <button class="feature-card"
+      id="openQuestionBankBtn" type="button">
+
+      <div class="feature-icon">📚</div>
+
+      <div class="feature-content">
+        <h3>Question Bank</h3>
+        <p>Create subjects, chapters and questions.</p>
+      </div>
+
+      <span class="feature-arrow">→</span>
+    </button>
+
+    <button class="feature-card"
+      id="openSuggestedQuizBtn" type="button">
+
+      <div class="feature-icon">🎯</div>
+
+      <div class="feature-content">
+        <h3>Suggested Quiz</h3>
+        <p>Create and publish quizzes for students.</p>
+      </div>
+
+      <span class="feature-arrow">→</span>
+    </button>
+
+  </div>
+</section>
+
+
+<!-- QUESTION BANK -->
+
+<section id="questionBankScreen" class="screen hidden">
+
+  <div class="section-heading">
+    <div>
+      <button class="back-btn" id="bankHomeBtn">← Back</button>
+      <h2>Question Bank</h2>
+      <p>Manage subjects, chapters and questions.</p>
+    </div>
+  </div>
+
+  <!-- SUBJECTS -->
+
+  <div id="subjectsScreen" class="screen">
+
+    <div class="section-heading">
+      <h3>Subjects</h3>
+
+      <button class="primary-btn" id="addSubjectBtn">
+        + Add Subject
+      </button>
+    </div>
+
+    <div id="subjectsList" class="items-list"></div>
+
+    <div id="subjectForm" class="form-card hidden">
+
+      <h3>New Subject</h3>
+
+      <label for="subjectNameInput">Subject name</label>
+
+      <input id="subjectNameInput"
+        placeholder="Enter subject name">
+
+      <div class="form-actions">
+        <button class="secondary-btn" id="cancelSubjectBtn">
+          Cancel
+        </button>
+
+        <button class="primary-btn" id="saveSubjectBtn">
+          Save Subject
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- CHAPTERS -->
+
+  <div id="chaptersScreen" class="screen hidden">
+
+    <button class="back-btn" id="backToSubjectsBtn">
+      ← Subjects
+    </button>
+
+    <div class="section-heading">
+
+      <div>
+        <p class="breadcrumb">Question Bank / Subjects</p>
+        <h2 id="selectedSubjectName">Subject</h2>
+      </div>
+
+      <button class="primary-btn" id="addChapterBtn">
+        + Add Chapter
+      </button>
+
+    </div>
+
+    <div id="chaptersList" class="items-list"></div>
+
+    <div id="chapterForm" class="form-card hidden">
+
+      <h3>New Chapter</h3>
+
+      <label for="chapterNameInput">Chapter name</label>
+
+      <input id="chapterNameInput"
+        placeholder="Enter chapter name">
+
+      <div class="form-actions">
+
+        <button class="secondary-btn" id="cancelChapterBtn">
+          Cancel
+        </button>
+
+        <button class="primary-btn" id="saveChapterBtn">
+          Save Chapter
+        </button>
+
+      </div>
+    </div>
+  </div>
+
+
+  <!-- QUESTIONS -->
+
+  <div id="questionsScreen" class="screen hidden">
+
+    <button class="back-btn" id="backToChaptersBtn">
+      ← Chapters
+    </button>
+
+    <div class="section-heading">
+
+      <div>
+        <p class="breadcrumb" id="selectedChapterPath"></p>
+        <h2>Questions</h2>
+        <p id="questionCount">0 questions</p>
+      </div>
+
+      <div class="question-actions">
+  <button class="secondary-btn" id="bulkImportBtn">
+    Bulk Import
+  </button>
+
+  <button class="primary-btn" id="addQuestionBtn">
+    + Add Question
+  </button>
+</div>
+
+    </div>
+
+    <div id="bulkImportPanel" class="form-card hidden">
+
+  <h3>Bulk Import Questions</h3>
+
+  <p>Paste MCQs in the following format:</p>
+
+  <pre class="import-example">1. What is 5 + 5?
+A) 8
+B) 9
+C) 10
+D) 11
+Answer: C</pre>
+
+  <textarea id="bulkImportInput"
+    rows="10"
+    placeholder="Paste all questions here..."></textarea>
+
+  <p id="importStatus"></p>
+
+  <div id="importPreview"></div>
+
+  <div class="form-actions">
+    <button class="secondary-btn" id="cancelImportBtn">
+      Cancel
+    </button>
+
+    <button class="secondary-btn" id="previewImportBtn">
+      Preview
+    </button>
+
+    <button class="primary-btn hidden" id="confirmImportBtn">
+      Import Questions
+    </button>
+  </div>
+
+    </div>
+
+    <div id="questionsList" class="items-list"></div>
+
+  </div>
+
+
+  <!-- QUESTION EDITOR -->
+
+  <div id="questionEditorScreen" class="screen hidden">
+
+    <button class="back-btn" id="backToQuestionsBtn">
+      ← Questions
+    </button>
+
+    <div class="editor-heading">
+
+      <div>
+        <p class="breadcrumb" id="editorChapterPath"></p>
+        <h2 id="editorTitle">Question 1</h2>
+      </div>
+
+      <span class="progress-label" id="questionProgress">
+        1 / 20
+      </span>
+
+    </div>
+
+    <div class="progress-track">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <form id="questionForm">
+
+      <label for="questionInput">Question *</label>
+
+      <textarea id="questionInput" rows="3"
+        placeholder="Enter your question"></textarea>
+
+      <div class="options-heading">
+        <h3>Answer Options</h3>
+        <p>Enter all four options.</p>
+      </div>
+
+      <div class="option-field">
+        <label>Option A *</label>
+        <input id="optionA">
+      </div>
+
+      <div class="option-field">
+        <label>Option B *</label>
+        <input id="optionB">
+      </div>
+
+      <div class="option-field">
+        <label>Option C *</label>
+        <input id="optionC">
+      </div>
+
+      <div class="option-field">
+        <label>Option D *</label>
+        <input id="optionD">
+      </div>
+
+      <div class="correct-answer-field">
+
+        <label>Correct Answer *</label>
+
+        <select id="correctOption">
+          <option value="">Select correct option</option>
+          <option value="A">Option A</option>
+          <option value="B">Option B</option>
+          <option value="C">Option C</option>
+          <option value="D">Option D</option>
+        </select>
+
+      </div>
+
+      <p id="questionError" class="error-message hidden"></p>
+
+      <div class="editor-actions">
+
+        <button class="secondary-btn"
+          id="previousQuestionBtn" type="button">
+          Previous
+        </button>
+
+        <button class="primary-btn"
+          id="nextQuestionBtn" type="button">
+          Next Question
+        </button>
+
+        <button class="primary-btn hidden"
+          id="saveQuestionBankBtn" type="submit">
+          Save Question Bank
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+</section>
+
+
+<!-- SUGGESTED QUIZ -->
+
+<section id="suggestedQuizScreen" class="screen hidden">
+
+  <button class="back-btn" id="suggestedHomeBtn">
+    ← Back
+  </button>
+
+  <div class="section-heading">
+    <div>
+      <h2>Suggested Quiz</h2>
+      <p>Create quizzes for your students.</p>
+    </div>
+  </div>
+
+  <div class="form-card">
+
+    <div class="form-intro">
+      <div class="feature-icon">🎯</div>
+      <h3>Create a Quiz</h3>
+      <p>Choose a subject and chapter from your Question Bank.</p>
+    </div>
+
+    <form id="suggestedQuizForm">
+
+      <div class="field-group">
+
+        <label>Quiz Title *</label>
+
+        <input id="quizTitleInput"
+          placeholder="Example: Chapter 1 Practice Test"
+          required>
+
+      </div>
+
+      <div class="field-group">
+
+        <label>Select Subject *</label>
+
+        <select id="quizSubjectSelect" required>
+          <option value="">Choose a subject</option>
+        </select>
+
+      </div>
+
+      <div class="field-group">
+
+        <label>Select Chapter *</label>
+
+        <select id="quizChapterSelect" required disabled>
+          <option value="">Choose a chapter</option>
+        </select>
+
+      </div>
+
+      <div class="quiz-type-section">
+
+        <h3>Quiz Type</h3>
+        <p>Choose how questions will be included.</p>
+
+        <label class="quiz-type-card">
+
+          <input type="radio" name="quizType"
+            value="custom" checked>
+
+          <span class="quiz-type-content">
+            <strong>Custom Quiz</strong>
+            <small>Select specific questions yourself.</small>
+          </span>
+
+        </label>
+
+        <label class="quiz-type-card">
+
+          <input type="radio" name="quizType"
+            value="random">
+
+          <span class="quiz-type-content">
+            <strong>Random Chapter Quiz</strong>
+            <small>Automatically select 20 random questions.</small>
+          </span>
+
+        </label>
+
+      </div>
+
+      <div id="customQuestionSection"
+        class="custom-question-section">
+
+        <div class="section-heading">
+
+          <div>
+            <h3>Select Questions</h3>
+            <p id="selectedQuestionCount">
+              0 questions selected
+            </p>
+          </div>
+
+        </div>
+
+        <div id="customQuestionsList" class="items-list">
+          <p class="empty-state">
+            Select a subject and chapter to view questions.
+          </p>
+        </div>
+
+      </div>
+
+      <p id="suggestedQuizError"
+        class="error-message hidden"></p>
+
+      <button class="primary-btn publish-btn"
+        id="publishSuggestedQuizBtn" type="submit">
+
+        Publish Suggested Quiz
+
+      </button>
+
+    </form>
+  </div>
+
+
+  <div class="published-section">
+
+    <div class="section-heading">
+      <div>
+        <h3>Published Quizzes</h3>
+        <p>Quizzes currently available to students.</p>
+      </div>
+    </div>
+
+    <div id="publishedQuizzesList" class="items-list">
+      <p class="empty-state">Loading published quizzes...</p>
+    </div>
+
+  </div>
+
+</section>
+
+</main>
+
+
+<!-- BOTTOM NAVIGATION -->
+
+<nav class="bottom-navigation">
+
+  <a href="coaching.html" class="nav-item">
+
+    <svg viewBox="0 0 24 24">
+      <path d="m3 10 9-7 9 7"/>
+      <path d="M5 9v12h14V9"/>
+      <path d="M9 21v-7h6v7"/>
+    </svg>
+
+    <span>Coaching</span>
+
+  </a>
+
+  <a href="customizationF.html" class="nav-item">
+
+    <svg viewBox="0 0 24 24">
+      <path d="M3 6h18M3 12h18M3 18h18"/>
+      <circle cx="8" cy="6" r="2"/>
+      <circle cx="16" cy="12" r="2"/>
+      <circle cx="10" cy="18" r="2"/>
+    </svg>
+
+    <span>Customize</span>
+
+  </a>
+
+  <a href="C-quiz.html" class="nav-item active">
+        <svg viewBox="0 0 24 24">
+            <path d="m13 2-3 8H5l6 12 3-8h5L13 2Z"></path>
+        </svg>
+        <span>Quiz</span>
+  </a>
+
+
+  
+
+
+  <a href="C-leaderboard.html" class="nav-item">
+
+    <svg viewBox="0 0 24 24">
+      <path d="M8 21h8M12 17v4"/>
+      <path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/>
+      <path d="M7 6H3v2a5 5 0 0 0 5 5M17 6h4v2a5 5 0 0 1-5 5"/>
+    </svg>
+
+    <span>Leaderboard</span>
+
+  </a>
+
+
+  <a href="C-profile.html" class="nav-item">
+
+    <svg viewBox="0 0 24 24">
+      <circle cx="12" cy="8" r="4"/>
+      <path d="M4 21a8 8 0 0 1 16 0"/>
+    </svg>
+
+    <span>Profile</span>
+
+  </a>
+
+</nav>
+
+</body>
+</html>
