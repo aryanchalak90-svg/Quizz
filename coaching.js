@@ -429,7 +429,7 @@ document.querySelectorAll(".nav-item").forEach(button => {
 
 
         if (page === "quiz") {
-    window.location.href = "C-quiz.html";
+    window.location.href = "C-quizz.html";
     return;
         }
         
