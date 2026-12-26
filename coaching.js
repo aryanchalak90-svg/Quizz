@@ -428,8 +428,8 @@ document.querySelectorAll(".nav-item").forEach(button => {
         }
 
 
-        if (page === "customization") {
-    window.location.href = "customizationF.html";
+        if (page === "quiz") {
+    window.location.href = "C-quiz.html";
     return;
         }
         
