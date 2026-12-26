@@ -702,7 +702,7 @@ document.querySelector('[data-page="profile"]')
 
 document.querySelector('[data-page="resources"]')
     ?.addEventListener("click", () => {
-        window.location.href = "C-resources.html";
+        window.location.href = "resources.html";
     });
 
 document.getElementById("startSuggestedQuiz")
