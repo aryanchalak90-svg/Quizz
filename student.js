@@ -700,6 +700,11 @@ document.querySelector('[data-page="profile"]')
         window.location.href = "student-profile.html";
     });
 
+document.querySelector('[data-page="resources"]')
+    ?.addEventListener("click", () => {
+        window.location.href = "C-resources.html";
+    });
+
 document.getElementById("startSuggestedQuiz")
     ?.addEventListener("click", () => {
         window.location.href = "quiz.html";
