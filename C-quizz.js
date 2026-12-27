@@ -1551,6 +1551,7 @@ importInput.addEventListener("input", () => {
 
 
 function parseBulkQuestions(text) {
+  text = text.replace(/\u200B/g, "");
 
   const lines = text.split("\n")
     .map(line => line.trim())
