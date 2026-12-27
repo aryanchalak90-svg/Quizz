@@ -1551,29 +1551,29 @@ importInput.addEventListener("input", () => {
 
 
 function parseBulkQuestions(text) {
-  text = text.replace(/\u200B/g, "");
 
-  const lines = text.split("\n")
+  text = text.replace(
+    /[\u200B-\u200F\u202A-\u202E\u2060\uFEFF]/g,
+    ""
+  );
+
+  const lines = text.split(/\r?\n/)
     .map(line => line.trim())
     .filter(Boolean);
 
   const questions = [];
-
   let current = null;
 
   for (const line of lines) {
 
-    const questionMatch = line.match(
-      /^\d+[.)]\s*(.+)$/
-    );
+    const questionMatch =
+      line.match(/^\d+[.)]\s*(.+)$/);
 
-    const optionMatch = line.match(
-      /^([A-D])[.)]\s*(.+)$/i
-    );
+    const optionMatch =
+      line.match(/^([A-D])[.)]\s*(.+)$/i);
 
-    const answerMatch = line.match(
-      /^Answer\s*:\s*([A-D])$/i
-    );
+    const answerMatch =
+      line.match(/^Answer\s*:\s*([A-D])$/i);
 
     if (questionMatch) {
 
