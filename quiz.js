@@ -300,10 +300,12 @@ async function loadSubjects() {
         const snapshot = await getDocs(subjectsQuery);
 
         subjects = snapshot.docs.map(item => ({
-            id: item.id,
-            ...item.data()
-        }));
-
+    id: item.id,
+    ...item.data()
+})).sort((a, b) =>
+    (a.createdAt?.toMillis() ?? 0) -
+    (b.createdAt?.toMillis() ?? 0)
+);
         if (subjects.length === 0) {
             showStatus("No subjects have been added yet.");
             return;
@@ -346,9 +348,12 @@ async function loadChapters() {
         const snapshot = await getDocs(chaptersRef);
 
         const chapters = snapshot.docs.map(item => ({
-            id: item.id,
-            ...item.data()
-        }));
+    id: item.id,
+    ...item.data()
+})).sort((a, b) =>
+    (a.createdAt?.toMillis() ?? 0) -
+    (b.createdAt?.toMillis() ?? 0)
+);
 
         if (chapters.length === 0) {
             showStatus("No chapters available in this subject.");
